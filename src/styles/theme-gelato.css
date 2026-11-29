@@ -80,22 +80,16 @@
   background: #f6ebe6;
 }
 
-/* --- 홈: 파스텔 젤라또 진열대 ---
-   가로로 긴 그림을 폭에 맞춰 탭 막대 바로 위에 두고, 위는 그림의 벽 색, 아래는 진열대 나무색으로 잇는다 */
+/* --- 홈: 파스텔 젤라또 가게 (2026-11-29 세로 그림으로 바꿈) ---
+   붕어빵 노점처럼 화면을 꽉 채운다(cover). 위쪽 빈 벽에 말풍선, 아래 바닥에 탭 막대가 온다.
+   그림 밖으로 비는 곳이 생겨도 벽 색으로 보이게 바탕을 칠해 둔다 */
 .stall-photo.is-gelato {
-  background: linear-gradient(
-    to bottom,
-    #f9e3cd 0,
-    #f8e0ca calc(100% - 96px - env(safe-area-inset-bottom)),
-    #e5bf9a calc(100% - 96px - env(safe-area-inset-bottom))
-  );
+  background: #f8e3cf;
 }
 
 .stall-photo.is-gelato .gelato-bg {
-  inset: auto 0 calc(96px + env(safe-area-inset-bottom)) 0;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center bottom;
 }
 
 /* 홈 말풍선 두 버튼 — 체크인은 액센트 민트, 일기는 세컨더리 크림 */
