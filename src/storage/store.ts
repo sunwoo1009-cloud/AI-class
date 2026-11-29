@@ -41,7 +41,17 @@ export const KEYS = {
   weatherPlace: `${PREFIX}weatherPlace`,
   /** 기법 음성 안내·진동 박자 켬 (2026-11-27, lib/guide.ts) */
   guide: `${PREFIX}guide`,
+  /** 가게 테마 (2026-11-29, lib/shop.ts) — 'bungeo' 붕어빵 가게 · 'gelato' 젤라또 가게 */
+  shop: `${PREFIX}shop`,
 } as const;
+
+export function loadShopRaw(): unknown {
+  return read<unknown>(KEYS.shop, null);
+}
+
+export function saveShopRaw(v: string): void {
+  write(KEYS.shop, v);
+}
 
 /**
  * 브라우저에 "이 사이트 데이터는 함부로 지우지 마세요"를 요청한다.

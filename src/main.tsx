@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles/global.css';
 import './styles/ui.css';
+import './styles/theme-gelato.css';
+import './lib/shop'; // 저장된 가게 테마를 첫 그림 전에 <html> 에 붙인다
 
 /**
  * 새로 배포하면, 열자마자(10초 안에) 새 버전이 자리 잡을 때 한 번 새로 고친다.

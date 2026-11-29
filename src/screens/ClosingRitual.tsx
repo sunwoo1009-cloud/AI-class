@@ -6,7 +6,8 @@ import { TECHNIQUE_LABELS } from '../constants';
 import { couponView, STAMPS_PER_CARD } from '../lib/coupon';
 import type { CouponView } from '../lib/coupon';
 import { addStamp, loadStampBalance } from '../storage/store';
-import { TAIYAKI_BODY, TAIYAKI_TAIL } from './menu/FoodIcon';
+import { StampPaths } from '../components/StampPaths';
+import { SHOP_TEXT, useShop } from '../lib/shop';
 import type { TechniqueId } from '../types';
 import { BackButton, Banner } from '../components/ui';
 import { coachSnoozed } from '../lib/coach';
@@ -299,6 +300,7 @@ function CouponCard({
   tapped?: boolean;
   cardRef?: RefObject<HTMLDivElement>;
 }) {
+  const coupon = SHOP_TEXT[useShop()].coupon;
   return (
     <>
       <div
@@ -311,11 +313,11 @@ function CouponCard({
         tabIndex={press && !stamped ? 0 : undefined}
         aria-label={
           press
-            ? `붕어빵 쿠폰. 도장 ${view.filled}개. 두 번 연달아 눌러 도장을 찍으세요`
-            : `붕어빵 쿠폰. 도장 ${view.filled}개`
+            ? `${coupon}. 도장 ${view.filled}개. 두 번 연달아 눌러 도장을 찍으세요`
+            : `${coupon}. 도장 ${view.filled}개`
         }
       >
-        <p className="coupon-title">붕어빵 쿠폰</p>
+        <p className="coupon-title">{coupon}</p>
 
         <div className="coupon-grid">
           {Array.from({ length: STAMPS_PER_CARD }, (_, n) => {
@@ -340,9 +342,7 @@ function CouponCard({
                     aria-hidden="true"
                     focusable="false"
                   >
-                    <path d={TAIYAKI_TAIL} />
-                    <path d={TAIYAKI_BODY} />
-                    <circle className="stamp-eye" cx="14" cy="19" r="3.4" />
+                    <StampPaths />
                   </svg>
                 ) : null}
               </div>
@@ -515,6 +515,16 @@ export function ClosingMore({
 
 /** 배너 아이콘 — 김이 나는 붕어빵 */
 function ByeIcon() {
+  const shop = useShop();
+  if (shop === 'gelato') {
+    // 젤라또 가게 테마 (2026-11-29) — 아이스크림 콘
+    return (
+      <svg viewBox="0 0 40 40" focusable="false">
+        <path className="bye-fish" d="M11 19 C8 11 14 5 20 6 C26 5 32 11 29 19 C26 21 14 21 11 19 Z" />
+        <path className="bye-fish" d="M13 21 H27 L20.8 36 H19.2 Z" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 40 40" focusable="false">
       <path className="bye-steam" d="M14 12 c-2-3 2-5 0-8 M20 12 c-2-3 2-5 0-8 M26 12 c-2-3 2-5 0-8" />

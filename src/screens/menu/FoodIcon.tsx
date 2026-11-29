@@ -88,6 +88,35 @@ function bun(dot: string) {
   );
 }
 
+/**
+ * 젤라또 한 컵 (2026-11-29, 젤라또 가게 테마) — 종이컵에 몽글한 한 덩이, 스푼 하나.
+ * 덩이 색과 위에 얹은 작은 장식(과일 조각·칩)으로 맛을 구분한다.
+ */
+function gelato(scoop: string, shade: string, bits?: string) {
+  const line = { stroke: '#6b5133', strokeWidth: 2, strokeLinejoin: 'round' as const };
+  return (
+    <>
+      <path d="M44 4 L39 20" stroke="#6b5133" strokeWidth="5" strokeLinecap="round" />
+      <path d="M44 4 L39 20" stroke="#efe3cf" strokeWidth="2.4" strokeLinecap="round" />
+      <path
+        d="M14 25 C12 15 20 8 28 11 C32 5 42 6 45 13 C52 13 54 21 50 25 Z"
+        fill={scoop}
+        {...line}
+      />
+      <path d="M20 21 C24 18 28 19 31 21 M35 17 C38 15 42 16 44 19" stroke={shade} strokeWidth="2" strokeLinecap="round" fill="none" />
+      {bits ? (
+        <g fill={bits}>
+          <circle cx="24" cy="15" r="1.8" />
+          <circle cx="37" cy="12" r="1.6" />
+          <circle cx="44" cy="20" r="1.6" />
+        </g>
+      ) : null}
+      <path d="M12 25 H52 L47 45 H17 Z" fill="#f4a7b9" {...line} />
+      <path d="M14.5 32 H49.5" stroke="#fbe4ea" strokeWidth="2.4" />
+    </>
+  );
+}
+
 /** SVG 껍데기 없이 모양만. 다른 그림과 겹쳐 쓸 때 (호흡 화면의 김 등). */
 export function foodShape(kind: FoodIconId) {
   return shape(kind);
@@ -95,6 +124,18 @@ export function foodShape(kind: FoodIconId) {
 
 function shape(kind: FoodIconId) {
   switch (kind) {
+    case 'gelatoVanilla':
+      return gelato('#f6e3a8', '#e2c77d', '#3b2a20');
+    case 'gelatoStrawberry':
+      return gelato('#f3b3c0', '#e0899c', '#c94a62');
+    case 'gelatoChoco':
+      return gelato('#8a5a43', '#6c4230');
+    case 'gelatoPeach':
+      return gelato('#f7b98f', '#e79a6c');
+    case 'gelatoYogurt':
+      return gelato('#fbf7f0', '#e3dccf', '#9fb6d6');
+    case 'gelatoMatcha':
+      return gelato('#a9bd7a', '#8aa35a');
     case 'taiyakiRed':
       return taiyaki('#7a4635');
     case 'taiyakiCream':

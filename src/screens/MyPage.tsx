@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BackButton, Snackbar } from '../components/ui';
+import { SHOP_TEXT, useShop } from '../lib/shop';
 import { Avatar3DLazy } from '../avatar3d/Avatar3DLazy';
 import { caseMix, shouldShowTraumaSnack, TRAUMA_SNACK_TEXT } from '../lib/caseMix';
 import { demoCaseLog } from './CaseMixScreen';
@@ -45,6 +46,7 @@ interface Props {
  * · 나의 사례 비율(따로 화면) · 도움받을 곳 찾기.
  */
 export function MyPage({ settings, onChangeSettings, onOpen, onBack, demo = false }: Props) {
+  const shop = useShop();
   /* ---------- 닉네임 ---------- */
   const [nick, setNick] = useState(settings.displayName);
   const [signedIn, setSignedIn] = useState(false);
@@ -108,7 +110,7 @@ export function MyPage({ settings, onChangeSettings, onOpen, onBack, demo = fals
     { id: 'review', label: '돌아보기', sub: '나아지고 있나' },
     { id: 'journalList', label: '하루 끝 일기', sub: '그동안 쓴 일기' },
     { id: 'calendar', label: '캘린더', sub: '날짜별 체크인' },
-    { id: 'coupons', label: '붕어빵 쿠폰 모음', sub: '모은 도장' },
+    { id: 'coupons', label: `${SHOP_TEXT[shop].coupon} 모음`, sub: '모은 도장' },
     {
       id: 'calendarLink',
       label: '캘린더 앱 연동',

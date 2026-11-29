@@ -17,6 +17,8 @@ export const REACTIONS: {
   arousal: ArousalLevel;
   technique: TechniqueId;
   menuItem: { name: string; price: number; icon: FoodIconId };
+  /** 젤라또 가게 테마의 메뉴 (2026-11-29) */
+  gelatoItem: { name: string; price: number; icon: FoodIconId };
 }[] = [
   {
     id: 'hyperarousal',
@@ -24,6 +26,7 @@ export const REACTIONS: {
     arousal: 'hyper',
     technique: 'slow_breathing',
     menuItem: { name: '팥붕어빵', price: 2000, icon: 'taiyakiRed' },
+    gelatoItem: { name: '바닐라', price: 4000, icon: 'gelatoVanilla' },
   },
   {
     id: 'anger',
@@ -31,6 +34,7 @@ export const REACTIONS: {
     arousal: 'hyper',
     technique: 'self_distancing',
     menuItem: { name: '슈크림 붕어빵', price: 2000, icon: 'taiyakiCream' },
+    gelatoItem: { name: '딸기', price: 4000, icon: 'gelatoStrawberry' },
   },
   {
     id: 'intrusion',
@@ -38,6 +42,7 @@ export const REACTIONS: {
     arousal: 'hyper',
     technique: 'containment',
     menuItem: { name: '어묵', price: 2000, icon: 'odeng' },
+    gelatoItem: { name: '초콜릿', price: 4000, icon: 'gelatoChoco' },
   },
   {
     id: 'numbness',
@@ -45,6 +50,7 @@ export const REACTIONS: {
     arousal: 'hypo',
     technique: 'grounding',
     menuItem: { name: '계란빵', price: 3000, icon: 'eggBread' },
+    gelatoItem: { name: '복숭아', price: 4000, icon: 'gelatoPeach' },
   },
   {
     id: 'heaviness',
@@ -52,6 +58,7 @@ export const REACTIONS: {
     arousal: 'mid',
     technique: 'compassion',
     menuItem: { name: '팥호빵', price: 3000, icon: 'bunRed' },
+    gelatoItem: { name: '요거트', price: 4000, icon: 'gelatoYogurt' },
   },
   {
     id: 'rumination',
@@ -59,8 +66,14 @@ export const REACTIONS: {
     arousal: 'mid',
     technique: 'detachment',
     menuItem: { name: '피자호빵', price: 3000, icon: 'bunPizza' },
+    gelatoItem: { name: '말차', price: 4000, icon: 'gelatoMatcha' },
   },
 ];
+
+/** 지금 가게 테마의 메뉴 품목 (표시용, 2026-11-29) */
+export function menuItemFor(r: (typeof REACTIONS)[number], shop: 'bungeo' | 'gelato') {
+  return shop === 'gelato' ? r.gelatoItem : r.menuItem;
+}
 
 /** 메뉴판·영수증에 쓰는 값 표기 — 2000 → "2,000원" */
 export function won(price: number): string {

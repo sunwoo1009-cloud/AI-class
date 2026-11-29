@@ -3,7 +3,8 @@ import { evaluateEscalation } from '../lib/escalation';
 import { buildWeeklySummary } from '../lib/summary';
 import { loadCheckIns, loadWeeklySessions, saveWeeklySession } from '../storage/store';
 import { BackButton } from '../components/ui';
-import { reactionInfo } from '../constants';
+import { menuItemFor, reactionInfo } from '../constants';
+import { useShop } from '../lib/shop';
 import { FoodIcon } from './menu/FoodIcon';
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 
 /** 명세 7.1 / 7.2 / 9절 화면 9 */
 export function WeeklySummary({ onBack }: Props) {
+  const shop = useShop();
   const checkIns = useMemo(() => loadCheckIns(), []);
   const [sessionsList, setSessionsList] = useState(() => loadWeeklySessions());
   const [draft, setDraft] = useState('');
@@ -81,7 +83,7 @@ export function WeeklySummary({ onBack }: Props) {
           <div className="ws-grid ws-grid-3">
             {summary.reactionCounts.map((r) => (
               <div className={`ws-tile${r.count ? '' : ' is-zero'}`} key={r.reaction}>
-                <FoodIcon className="ws-icon" kind={reactionInfo(r.reaction).menuItem.icon} />
+                <FoodIcon className="ws-icon" kind={menuItemFor(reactionInfo(r.reaction), shop).icon} />
                 <span className="ws-value">{r.count}회</span>
                 <span className="ws-label">{r.label}</span>
               </div>

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { couponView, STAMPS_PER_CARD } from '../lib/coupon';
 import { loadStampBalance } from '../storage/store';
-import { TAIYAKI_BODY, TAIYAKI_TAIL } from './menu/FoodIcon';
+import { StampPaths } from '../components/StampPaths';
+import { SHOP_TEXT, useShop } from '../lib/shop';
 import { BackButton, Tooltip } from '../components/ui';
 
 interface Props {
@@ -19,17 +20,18 @@ interface Props {
 export function CouponBook({ onBack, demoStamps }: Props) {
   // 옷장에서 쓴 도장은 빠진다 (명세 8.8)
   const view = useMemo(() => couponView(demoStamps ?? loadStampBalance()), [demoStamps]);
+  const coupon = SHOP_TEXT[useShop()].coupon;
 
   return (
     <div className="app app-paper">
       <div className="topbar">
         <BackButton onClick={onBack} label="마이페이지로" />
-        <span className="topbar-title">붕어빵 쿠폰</span>
+        <span className="topbar-title">{coupon}</span>
       </div>
 
       {/* 2026-11-27 — 도장 안내를 제목 옆 ⓘ 툴팁으로 */}
       <h1 className="title-with-tip">
-        모은 붕어빵 쿠폰
+        모은 {coupon}
         <Tooltip
           label="도장 안내 보기"
           lines={[
@@ -191,12 +193,13 @@ function CouponAlbum({ count }: { count: number }) {
 
 /** 보기만 하는 쿠폰 한 장. 마무리 화면의 쿠폰과 같은 모양이다. */
 export function StampCard({ filled, mini = false }: { filled: number; mini?: boolean }) {
+  const coupon = SHOP_TEXT[useShop()].coupon;
   return (
     <div
       className={`coupon is-static${mini ? ' is-mini' : ''}`}
-      aria-label={`붕어빵 쿠폰. 도장 ${filled}개`}
+      aria-label={`${coupon}. 도장 ${filled}개`}
     >
-      {mini ? null : <p className="coupon-title">붕어빵 쿠폰</p>}
+      {mini ? null : <p className="coupon-title">{coupon}</p>}
       <div className="coupon-grid">
         {Array.from({ length: STAMPS_PER_CARD }, (_, n) => {
           const on = n < filled;
@@ -209,9 +212,7 @@ export function StampCard({ filled, mini = false }: { filled: number; mini?: boo
                   aria-hidden="true"
                   focusable="false"
                 >
-                  <path d={TAIYAKI_TAIL} />
-                  <path d={TAIYAKI_BODY} />
-                  <circle className="stamp-eye" cx="14" cy="19" r="3.4" />
+                  <StampPaths />
                 </svg>
               ) : null}
             </div>

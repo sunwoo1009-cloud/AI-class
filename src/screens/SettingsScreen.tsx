@@ -22,9 +22,32 @@ import {
 } from '../storage/store';
 import type { Settings } from '../types';
 import { AccountSection } from './AccountSection';
-import { Accordion, BackButton, ProgressBar } from '../components/ui';
+import { Accordion, BackButton, ProgressBar, SegmentedControl } from '../components/ui';
+import { SHOPS, setShop, useShop } from '../lib/shop';
 import { useProgress } from '../lib/useProgress';
 import { askMyPlace, clearMyPlace, loadWeatherPlace } from '../lib/weather';
+
+/**
+ * 가게 테마 (2026-11-29, 명세 8.9) — 젤라또 가게 · 붕어빵 가게.
+ * 고르는 즉시 앱 전체의 색·바탕·문구·메뉴·쿠폰 그림이 바뀐다. 기록은 그대로다.
+ */
+function ShopThemeSection() {
+  const shop = useShop();
+  return (
+    <>
+      <h1>가게 테마</h1>
+      <SegmentedControl
+        label="가게 테마"
+        options={SHOPS.map((s) => ({ value: s.id, label: s.label }))}
+        value={shop}
+        onChange={(next) => setShop(next)}
+      />
+      <p className="muted" style={{ marginTop: 14 }}>
+        색과 화면 바탕, 인트로·홈의 말, 홈 그림, 반응 메뉴판, 쿠폰 도장 그림이 바뀌어요. 기록과 도장 수는 그대로예요.
+      </p>
+    </>
+  );
+}
 
 /**
  * 인트로 날씨 지역 (2026-11-27, lib/weather.ts).
@@ -114,7 +137,7 @@ function snapshot(): Snapshot {
 }
 
 /** 설정 안의 화면 (2026-11-27) — 목록과 네 세부 화면 */
-export type SettingsPage = 'menu' | 'install' | 'account' | 'weather' | 'data';
+export type SettingsPage = 'menu' | 'theme' | 'install' | 'account' | 'weather' | 'data';
 
 /** 명세 9절 화면 13 */
 export function SettingsScreen({
@@ -158,7 +181,7 @@ export function SettingsScreen({
     const a = document.createElement('a');
     const stamp = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `퇴근길붕어빵-${stamp}.json`;
+    a.download = `퇴근길디저트-${stamp}.json`;
     a.click();
     URL.revokeObjectURL(url);
     const at = new Date().toISOString();
@@ -231,6 +254,7 @@ export function SettingsScreen({
   // 2026-11-27 — 설정을 제목 목록과 세부 화면으로 나눴다 (사용자 요청)
   if (page === 'menu') {
     const rows: { id: Exclude<SettingsPage, 'menu'>; label: string; dot?: boolean }[] = [
+      { id: 'theme', label: '가게 테마' },
       { id: 'install', label: '홈 화면 추가' },
       { id: 'account', label: '기록 백업·동기화' },
       { id: 'weather', label: '인트로 날씨 지역' },
@@ -265,6 +289,7 @@ export function SettingsScreen({
   }
 
   const TITLES: Record<Exclude<SettingsPage, 'menu'>, string> = {
+    theme: '가게 테마',
     install: '홈 화면 추가',
     account: '기록 백업·동기화',
     weather: '인트로 날씨 지역',
@@ -331,6 +356,8 @@ export function SettingsScreen({
 
       {/* 명세 7.7 — 선택 가입. 닉네임도 가입할 때 정한다 (예전 '표시 이름' 칸을 대신한다) */}
       {page === 'account' ? <AccountSection onChangeSettings={onChangeSettings} onReset={onReset} /> : null}
+
+      {page === 'theme' ? <ShopThemeSection /> : null}
 
       {page === 'weather' ? <WeatherPlaceSection /> : null}
 

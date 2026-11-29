@@ -23,6 +23,16 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* 오른쪽 위 테마 고르기 (2026-11-29) */
+.gal-shop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  padding-left: 14px;
+  border-left: 1px solid var(--border);
+}
+
 .gal-spacer {
   flex: 1;
 }

@@ -1,3 +1,4 @@
+import { SHOP_TEXT, useShop } from '../../lib/shop';
 interface Props {
   onCheckIn: () => void;
   onJournal: () => void;
@@ -17,10 +18,11 @@ interface Props {
  * "오늘 고생했어요" 같은 말은 쓰지 않는다 — 앱이 사용자를 평가하는 말로 읽힌다.
  */
 export function SpeechBubble({ onCheckIn, onJournal }: Props) {
+  const shop = useShop();
   return (
     <div className="bubble">
       <div className="thought">
-        <p className="bubble-line">맛있는 냄새! 먹을까?</p>
+        <p className="bubble-line">{SHOP_TEXT[shop].bubble}</p>
         {/* 오른쪽 아래로 이어지는 생각 꼬리 */}
         <i className="thought-dot thought-dot-1" aria-hidden="true" />
         <i className="thought-dot thought-dot-2" aria-hidden="true" />

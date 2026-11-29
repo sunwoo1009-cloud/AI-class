@@ -62,7 +62,7 @@ export function Onboarding({ onDone }: Props) {
 
   return (
     <div className="app">
-      <h1>퇴근길 붕어빵 한 입</h1>
+      <h1>퇴근길 디저트 한 입</h1>
       <div className="lines-box">
         <Lines
           className="muted"

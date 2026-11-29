@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { REACTIONS, reactionInfo, won } from '../constants';
+import { REACTIONS, menuItemFor, reactionInfo, won } from '../constants';
+import { useShop } from '../lib/shop';
 import type { ReactionType } from '../types';
 import { FoodIcon } from './menu/FoodIcon';
 import { BackButton, Toast, Tooltip } from '../components/ui';
@@ -28,6 +29,7 @@ const PAID_MS = 1100;
  * 닿지 않으면 기기 안 낱말 사전(lib/emotionGuess.ts)으로 한다.
  */
 export function ReactionSelect({ onSubmit, onCancel, demoText }: Props) {
+  const shop = useShop();
   const [text, setText] = useState(demoText ?? '');
   /** 판단한 결과 — null 이면 적는 화면 */
   const [found, setFound] = useState<ReactionType[] | null>(() =>
@@ -130,10 +132,10 @@ export function ReactionSelect({ onSubmit, onCancel, demoText }: Props) {
                   onClick={() => pay(id)}
                 >
                   {paid === id ? <span className="strip-stamp">주문</span> : null}
-                  <FoodIcon kind={r.menuItem.icon} />
+                  <FoodIcon kind={menuItemFor(r, shop).icon} />
                   <span className="strip-reaction">{r.label}</span>
-                  <span className="strip-item">{r.menuItem.name}</span>
-                  <span className="strip-price">{won(r.menuItem.price)}</span>
+                  <span className="strip-item">{menuItemFor(r, shop).name}</span>
+                  <span className="strip-price">{won(menuItemFor(r, shop).price)}</span>
                 </button>
               );
             })}

@@ -15,7 +15,7 @@ export function AboutSheet() {
       <dl className="pres-about-list">
         <div>
           <dt>이름</dt>
-          <dd className="pres-about-name">퇴근길 붕어빵 한 입</dd>
+          <dd className="pres-about-name">퇴근길 디저트 한 입</dd>
         </div>
         <div>
           <dt>목적</dt>

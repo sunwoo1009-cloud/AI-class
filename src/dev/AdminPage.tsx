@@ -106,7 +106,7 @@ export function AdminPage() {
   const [account, setAccount] = useState<Account | null>(null);
 
   useEffect(() => {
-    document.title = '(관리자) 퇴근길 붕어빵 한 입';
+    document.title = '(관리자) 퇴근길 디저트 한 입';
   }, []);
 
   async function refresh() {
@@ -133,7 +133,7 @@ export function AdminPage() {
   return (
     <div className="admin admin-login-page">
       <div className="admin-login">
-        <p className="admin-login-brand">퇴근길 붕어빵 한 입</p>
+        <p className="admin-login-brand">퇴근길 디저트 한 입</p>
         <h1>관리자 로그인</h1>
 
         {gate === 'loading' ? <p className="muted">확인하는 중…</p> : null}
@@ -187,7 +187,7 @@ const TAB_LABEL: Record<Tab, string> = {
 /**
  * 관리자 화면의 틀 (2026-11-27 개편)
  * - 왼쪽 위: ≡ 를 누르면 왼쪽 서랍(Drawer)이 열린다 — 처음 쓰는 사람처럼 보기 · 화면 점검 · 운영 현황
- * - 그 옆: 지금 어디에 있는지 브레드크럼 (퇴근길 붕어빵 한 입 › 화면 점검 › 기법 › 느린 호흡)
+ * - 그 옆: 지금 어디에 있는지 브레드크럼 (퇴근길 디저트 한 입 › 화면 점검 › 기법 › 느린 호흡)
  * - 오른쪽 위: 👑 + 프로필 + 관리자 계정
  */
 function AdminShell({
@@ -231,7 +231,7 @@ function AdminShell({
 
   // 브레드크럼 — 누르면 그 단계로 돌아간다
   const crumbs: { label: string; go?: () => void }[] = [
-    { label: '퇴근길 붕어빵 한 입', go: () => pick('ops') },
+    { label: '퇴근길 디저트 한 입', go: () => pick('ops') },
     { label: TAB_LABEL[tab], go: () => pick(tab) },
   ];
   if (tab === 'screens') {

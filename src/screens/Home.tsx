@@ -5,6 +5,7 @@ import { StampIcon } from '../components/StampIcon';
 import { loadStampBalance } from '../storage/store';
 import { SpeechBubble } from './home/SpeechBubble';
 import { NUDGE_TEXT } from '../lib/sessionCalendar';
+import { SHOP_TEXT, useShop } from '../lib/shop';
 
 interface Props {
   onStartCheckIn: () => void;
@@ -23,6 +24,7 @@ const BUBBLE_DELAY_MS = 1000;
  * 탭 막대는 App 이 홈과 메뉴 화면에 함께 붙인다 (TabBar).
  */
 export function Home({ onStartCheckIn, onOpenJournal, nudge }: Props) {
+  const shop = useShop();
   const evening = isEveningScene();
   const [bubbleShown, setBubbleShown] = useState(false);
   // 지금 가진 붕어빵 도장 — 쿠폰 모음·옷장과 같은 수(모은 도장 − 옷장에서 쓴 도장)
@@ -37,7 +39,7 @@ export function Home({ onStartCheckIn, onOpenJournal, nudge }: Props) {
   return (
     <StallPhotoScene lit={evening}>
       {/* 오른쪽 위 — 지금 붕어빵 도장 수 (2026-11-29) */}
-      <div className="home-stamps" role="status" aria-label={`붕어빵 도장 ${stamps}개`}>
+      <div className="home-stamps" role="status" aria-label={`${SHOP_TEXT[shop].stamp} ${stamps}개`}>
         <StampIcon size={22} />
         <span className="home-stamps-label">도장</span>
         <span className="home-stamps-num">{stamps}</span>

@@ -109,4 +109,11 @@ export type FoodIconId =
   | 'odeng'
   | 'eggBread'
   | 'bunRed'
-  | 'bunPizza';
+  | 'bunPizza'
+  // 젤라또 가게 테마 (2026-11-29)
+  | 'gelatoVanilla'
+  | 'gelatoStrawberry'
+  | 'gelatoChoco'
+  | 'gelatoPeach'
+  | 'gelatoYogurt'
+  | 'gelatoMatcha';

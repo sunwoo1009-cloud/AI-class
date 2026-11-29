@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StallScene } from './StallScene';
+import { useShop } from '../lib/shop';
 
 interface Props {
   /** 오후 5시 이후인가 */
@@ -14,6 +15,24 @@ interface Props {
  */
 export function StallPhotoScene({ lit, children }: Props) {
   const [bgFailed, setBgFailed] = useState(false);
+  const shop = useShop();
+
+  // 젤라또 가게 테마 (2026-11-29) — 파스텔 젤라또 진열대. 실내라 노을·김이 없다.
+  // 가로로 긴 그림이라 폭에 맞춰 아래에 두고, 위는 그림의 벽 색으로 이어 칠한다(home-scene.css).
+  if (shop === 'gelato') {
+    return (
+      <div className="stall-photo scene-home is-gelato" data-lit={false}>
+        <img
+          className="stall-photo-bg gelato-bg"
+          src={`${import.meta.env.BASE_URL}images/gelato-display.png`}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+        />
+        <div className="stall-photo-content">{children}</div>
+      </div>
+    );
+  }
 
   if (bgFailed) {
     return <StallScene lit={lit}>{children}</StallScene>;

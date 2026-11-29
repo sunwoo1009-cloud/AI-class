@@ -271,7 +271,7 @@ function createNudge(token: string, s: Session) {
     method: 'POST',
     body: JSON.stringify({
       summary: NUDGE_TEXT,
-      description: `퇴근길 붕어빵 한 입에서 남은 감정을 정리해요\n${APP_URL}`,
+      description: `퇴근길 디저트 한 입에서 남은 감정을 정리해요\n${APP_URL}`,
       start: { dateTime: s.end },
       end: { dateTime: end },
       // 바쁨으로 잡히지 않게, 붕어빵 색(바나나)으로

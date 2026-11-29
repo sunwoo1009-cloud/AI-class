@@ -1,3 +1,4 @@
+import { SHOPS, isShop, setShop, useShop } from '../lib/shop';
 import { useEffect, useRef, useState } from 'react';
 import { REACTIONS, TECHNIQUE_LABELS } from '../constants';
 import type { TechniqueId } from '../types';
@@ -68,7 +69,7 @@ interface Screen {
 export function ScreensGallery({ onBack }: { onBack: () => void }) {
   // 브라우저 탭에 보이는 이름. 앱으로 돌아가면 페이지가 새로 열리며 원래 이름으로 돌아간다.
   useEffect(() => {
-    document.title = '(발표용) 퇴근길 붕어빵 한 입';
+    document.title = '(발표용) 퇴근길 디저트 한 입';
   }, []);
   // 기법 화면은 &step=N 으로 N번째 단계(0부터)를 바로 띄운다. 예: ?screens=tech-compassion&step=3
   const step = Number(new URLSearchParams(window.location.search).get('step')) || 0;
@@ -512,6 +513,13 @@ export function ScreensGallery({ onBack }: { onBack: () => void }) {
 
   // ?screens=<id> 로 화면 하나만 본다 (확인용). ?screens=1 이면 시트로 나눠 본다 (발표용).
   const params = new URLSearchParams(window.location.search);
+  // &shop=gelato / &shop=bungeo — 테마를 정해 띄운다 (저장하지 않는다, 2026-11-29)
+  const shopParam = params.get('shop');
+  // 처음 한 번만 — 그 뒤에는 오른쪽 위 버튼으로 바꾼 값을 지킨다
+  useState(() => {
+    if (isShop(shopParam)) setShop(shopParam, { persist: false });
+    return null;
+  });
   const only = params.get('screens');
   const single = only ? byId.get(only) : undefined;
 
@@ -529,6 +537,8 @@ export function ScreensGallery({ onBack }: { onBack: () => void }) {
             앱으로 돌아가기
           </button>
           <span className="gal-title">{single.label}</span>
+          <span className="gal-spacer" />
+          <ShopPicker />
         </header>
         <div className="gal-grid" style={{ paddingTop: 20 }}>
           <Frame s={single} />
@@ -691,6 +701,7 @@ function SheetView({
             {Math.round(z * 100)}%
           </button>
         ))}
+        <ShopPicker />
       </header>
 
       {/* 시트 칸 — 엑셀처럼 이 안에서 위아래·옆으로 움직인다. 가로 막대는 시트 탭 바로 위에 붙는다. */}
@@ -863,5 +874,29 @@ function Frame({ s }: { s?: Screen }) {
         <div className="gal-screen">{s.render()}</div>
       </div>
     </section>
+  );
+}
+
+/**
+ * 오른쪽 위 테마 고르기 (2026-11-29) — 발표 중에 붕어빵 가게 · 젤라또 가게를 바꿔 보여 준다.
+ * 저장하지 않는다 (앱에서 쓰는 테마는 설정에서 고른 그대로).
+ */
+function ShopPicker() {
+  const shop = useShop();
+  return (
+    <span className="gal-shop" role="group" aria-label="가게 테마">
+      <span className="gal-zoom-label">테마</span>
+      {SHOPS.map((s) => (
+        <button
+          key={s.id}
+          type="button"
+          className={`gal-chip${shop === s.id ? ' is-on' : ''}`}
+          aria-pressed={shop === s.id}
+          onClick={() => setShop(s.id, { persist: false })}
+        >
+          {s.label}
+        </button>
+      ))}
+    </span>
   );
 }

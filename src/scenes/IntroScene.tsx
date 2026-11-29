@@ -4,6 +4,7 @@ import { StreetLamp } from './StreetLamp';
 import { WeatherLayer } from './WeatherLayer';
 import { AvatarSvg } from '../avatar/Avatar';
 import { loadCloset } from '../storage/store';
+import { SHOP_TEXT, useShop } from '../lib/shop';
 import { fetchWeather, lastWeather, parseWeatherOverride, type Weather } from '../lib/weather';
 
 interface Props {
@@ -23,6 +24,7 @@ const FADE_MS = 420;
  */
 export function IntroScene({ onDone }: Props) {
   const [leaving, setLeaving] = useState(false);
+  const introText = SHOP_TEXT[useShop()].intro;
   const [equipped] = useState(() => loadCloset().equipped);
   const doneRef = useRef(false);
 
@@ -92,8 +94,8 @@ export function IntroScene({ onDone }: Props) {
       <WeatherLayer weather={weather} part="fall" />
 
       <div className="intro-copy">
-        <p>어! 붕어빵 냄새다.</p>
-        <p>집 가는 길에 하나 사갈까?</p>
+        <p>{introText[0]}</p>
+        <p>{introText[1]}</p>
       </div>
 
       <div className="intro-skip muted">탭하면 넘어가요</div>
