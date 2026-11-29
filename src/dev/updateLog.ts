@@ -877,6 +877,7 @@ export const UPDATE_LOG: CategoryLog[] = [
       {
         screen: '관리자 사이트 (?admin=1)',
         changes: [
+          { kind: '추가', date: '11-29', text: '화면 점검 오른쪽 위에 테마 버튼(젤라또 가게 · 붕어빵 가게) — 누르면 모든 화면이 그 테마로 떠요' },
           {
             kind: '추가',
             date: '11-25',

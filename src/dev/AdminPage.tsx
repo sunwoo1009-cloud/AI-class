@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { flushSync } from 'react-dom';
-import { TabSwitch } from '../components/ui';
+import { SegmentedControl, TabSwitch } from '../components/ui';
+import { SHOPS, useShop } from '../lib/shop';
+import type { Shop } from '../lib/shop';
 import { AvatarSvg, PREVIEW_VIEWBOX } from '../avatar/Avatar';
 import { AuthForm } from '../screens/AccountSection';
 import { JoinScreen } from '../screens/JoinScreen';
@@ -481,6 +483,7 @@ const PHONE_H = 780;
  * 위쪽 탭(처음·홈 / 체크인 흐름 / 기법 / 일기·메뉴)으로 묶음을 고르면 그 화면들이 작게 늘어선다.
  * 하나를 누르면 그 자리에서 커지며(zoom transition) 가운데로 나오고, 그대로 눌러 볼 수 있다.
  * 화면은 실제 앱을 작은 창(iframe, ?screens=<id>&bare=1)으로 띄운 것이다.
+ * 2026-11-29 — 오른쪽 위 테마 버튼(젤라또 가게 · 붕어빵 가게)으로 고른 테마의 화면을 띄운다 (&shop=…, 저장하지 않음).
  */
 function ScreenCheckCard({
   group,
@@ -495,6 +498,10 @@ function ScreenCheckCard({
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageMin, setStageMin] = useState<number | undefined>(undefined);
+  // 처음엔 이 브라우저 앱에서 쓰는 테마로. 발표용 시트 맨 위 테마 버튼을 바꾸면 따라 바뀐다.
+  const appShop = useShop();
+  const [shop, setShopView] = useState<Shop>(appShop);
+  useEffect(() => setShopView(appShop), [appShop]);
   const g = SCREEN_GROUPS[group];
 
   // Esc 로 크게 본 화면을 닫는다
@@ -509,7 +516,16 @@ function ScreenCheckCard({
 
   return (
     <section className="admin-card">
-      <h2>화면 점검</h2>
+      <div className="admin-card-head">
+        <h2>화면 점검</h2>
+        <SegmentedControl
+          className="admin-shop-seg"
+          label="화면 테마"
+          options={SHOPS.map((x) => ({ value: x.id, label: x.label }))}
+          value={shop}
+          onChange={setShopView}
+        />
+      </div>
       <p className="muted">
         화면을 누르면 크게 열려요. 크게 연 화면은 실제 앱처럼 눌러 볼 수 있어요. 화면 안에서
         저장하는 동작은 이 브라우저에 그대로 남아요.
@@ -533,6 +549,7 @@ function ScreenCheckCard({
               key={id}
               id={id}
               label={label}
+              shop={shop}
               zoomed={zoomId === id}
               stageRef={stageRef}
               onOpen={() => onZoom(id)}
@@ -558,6 +575,7 @@ interface Geo {
 function ScreenThumb({
   id,
   label,
+  shop,
   zoomed,
   stageRef,
   onOpen,
@@ -566,6 +584,8 @@ function ScreenThumb({
 }: {
   id: string;
   label: string;
+  /** 띄울 가게 테마 (2026-11-29) */
+  shop: Shop;
   zoomed: boolean;
   stageRef: RefObject<HTMLDivElement>;
   onOpen: () => void;
@@ -650,7 +670,7 @@ function ScreenThumb({
           }
         >
           <iframe
-            src={`${base}?screens=${id}&bare=1`}
+            src={`${base}?screens=${id}&bare=1&shop=${shop}`}
             title={label}
             loading="lazy"
             tabIndex={big ? 0 : -1}
@@ -680,7 +700,7 @@ function ScreenThumb({
           <button type="button" className="btn admin-mini" onClick={onClose}>
             ✕ 닫기
           </button>
-          <a className="admin-mini-link" href={`${base}?screens=${id}`} target="_blank" rel="noreferrer">
+          <a className="admin-mini-link" href={`${base}?screens=${id}&shop=${shop}`} target="_blank" rel="noreferrer">
             새 탭에서 열기
           </a>
         </div>

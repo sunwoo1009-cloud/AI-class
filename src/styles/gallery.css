@@ -518,6 +518,30 @@
   box-shadow: 0 4px 0 var(--btn-ledge);
 }
 
+/* 화면 점검 — 제목 오른쪽에 테마 고르기 (2026-11-29) */
+.admin-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.admin-card-head h2 {
+  margin: 0;
+}
+
+.segc.admin-shop-seg {
+  width: 240px;
+  margin-top: 0;
+}
+
+.segc.admin-shop-seg .segc-opt {
+  min-height: 38px;
+  font-size: 0.875rem;
+}
+
 .admin-card h2 {
   margin-top: 0;
 }
