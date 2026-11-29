@@ -3786,3 +3786,41 @@ small,
   height: 30px;
   margin-bottom: 2px;
 }
+
+/* --- 왼쪽 끝에서 밀어 뒤로 가기 — 미는 동안 따라 나오는 ‹ (2026-11-29, lib/swipeBack.ts) --- */
+.swipe-back-hint {
+  position: fixed;
+  left: 0;
+  top: 50%;
+  z-index: 90;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  border: 1.5px solid var(--btn-edge);
+  box-shadow: 0 4px 12px rgba(40, 30, 20, 0.18);
+  color: var(--btn-text);
+  opacity: 0;
+  pointer-events: none;
+  transition: background 0.15s ease;
+}
+
+.swipe-back-hint svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 놓으면 뒤로 가는 만큼 밀었을 때 */
+.swipe-back-hint.is-ready {
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-ledge);
+  color: var(--btn-primary-text);
+}

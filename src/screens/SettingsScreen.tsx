@@ -36,6 +36,7 @@ function ShopThemeSection() {
   return (
     <>
       <h1>가게 테마</h1>
+      <p style={{ margin: '0 0 4px' }}>계절에 따라 테마를 바꿔보세요</p>
       <SegmentedControl
         label="가게 테마"
         options={SHOPS.map((s) => ({ value: s.id, label: s.label }))}

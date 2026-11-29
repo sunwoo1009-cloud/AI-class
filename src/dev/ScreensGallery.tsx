@@ -399,7 +399,7 @@ export function ScreensGallery({ onBack }: { onBack: () => void }) {
     },
     {
       id: 'coupons',
-      label: '붕어빵 쿠폰 모음',
+      label: '쿠폰 모음',
       spec: '8.7',
       tall: true,
       render: () => (

@@ -73,7 +73,7 @@ const SCREEN_GROUPS: { title: string; items: [id: string, label: string][] }[] =
       ['review', '돌아보기'],
       ['journal-list', '하루 끝 일기 모아 보기'],
       ['calendar', '캘린더'],
-      ['coupons', '붕어빵 쿠폰'],
+      ['coupons', '쿠폰 모음'],
       ['calendar-link', '캘린더 앱 연동'],
     ],
   },

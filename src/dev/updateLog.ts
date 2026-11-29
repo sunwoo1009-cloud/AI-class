@@ -40,6 +40,7 @@ export const UPDATE_LOG: CategoryLog[] = [
       {
         screen: '가게 테마 (설정)',
         changes: [
+          { kind: '추가', date: '11-29', text: '"계절에 따라 테마를 바꿔보세요" 문구' },
           {
             kind: '추가',
             date: '11-29',
@@ -964,6 +965,7 @@ export const UPDATE_LOG: CategoryLog[] = [
       {
         screen: '모든 화면',
         changes: [
+          { kind: '추가', date: '11-29', text: '화면 왼쪽 끝에서 오른쪽으로 밀면 이전 화면으로 (아이폰 홈 화면 앱처럼). 미는 동안 왼쪽에 ‹ 동그라미가 따라 나와요' },
           {
             kind: '수정',
             date: '11-27',
