@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { BottomSheet } from '../../components/ui';
 import { evaluateEscalation } from '../../lib/escalation';
 import { pulseDue } from '../../lib/pulse';
 import { loadCheckIns, loadPulse } from '../../storage/store';
@@ -36,10 +37,10 @@ const MY_PAGE: TabTarget[] = [
 ];
 
 /** '더보기' 안에 든 화면 */
-const MORE: { id: TabTarget; label: string; sub: string }[] = [
-  { id: 'rate', label: '별점·리뷰', sub: '이 앱 어땠나요' },
+const MORE: { id: TabTarget; label: string; sub: string; icon: ReactNode }[] = [
+  { id: 'rate', label: '별점·리뷰', sub: '이 앱 어땠나요', icon: <IconStar /> },
   // '배경 음악'은 2026-11-27 사용자 요청으로 기능째 뺐다
-  { id: 'settings', label: '설정', sub: '백업·가입·데이터' },
+  { id: 'settings', label: '설정', sub: '백업·가입·데이터', icon: <IconGear /> },
 ];
 
 interface Props {
@@ -66,15 +67,6 @@ export function TabBar({ active, onNavigate }: Props) {
   );
   const moreActive = MORE.some((m) => m.id === active);
 
-  useEffect(() => {
-    if (!moreOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMoreOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [moreOpen]);
-
   function go(to: TabTarget) {
     setMoreOpen(false);
     if (to !== active) onNavigate(to);
@@ -87,39 +79,54 @@ export function TabBar({ active, onNavigate }: Props) {
     { id: 'more', label: '더보기', icon: <IconMore /> },
   ];
 
+  const isOn = (id: TabTarget | 'more') =>
+    moreOpen
+      ? id === 'more'
+      : id === 'more'
+        ? moreActive
+        : id === 'mypage'
+          ? MY_PAGE.includes(active)
+          : id === active;
+  const onIndex = tabs.findIndex((t) => isOn(t.id));
+
   return (
     <>
-      {moreOpen ? (
-        <div
-          className="tabbar-backdrop"
-          onClick={() => setMoreOpen(false)}
-          aria-hidden="true"
-        />
-      ) : null}
-      {moreOpen ? (
-        <div className="tabbar-more" role="menu" aria-label="더보기">
+      {/* 더보기 — 아래에서 올라오는 시트 (2026-11-29, 작은 떠 있는 목록 대신) */}
+      <BottomSheet open={moreOpen} title="더보기" onClose={() => setMoreOpen(false)}>
+        <div className="more-sheet-list">
           {MORE.map((m) => (
             <button
               key={m.id}
-              role="menuitem"
-              className={`tabbar-more-item${m.id === active ? ' is-on' : ''}`}
+              type="button"
+              className={`more-sheet-item${m.id === active ? ' is-on' : ''}`}
               onClick={() => go(m.id)}
             >
-              <span className="tabbar-more-label">{m.label}</span>
-              <span className="tabbar-more-sub">{m.sub}</span>
+              <span className="more-sheet-icon" aria-hidden="true">
+                {m.icon}
+              </span>
+              <span className="more-sheet-text">
+                <span className="more-sheet-label">{m.label}</span>
+                <span className="more-sheet-sub">{m.sub}</span>
+              </span>
+              <span className="more-sheet-chev" aria-hidden="true">
+                ›
+              </span>
             </button>
           ))}
         </div>
-      ) : null}
+      </BottomSheet>
 
+      {/* 타원형 segmented control (2026-11-29) — 켜진 탭 바탕(thumb)이 미끄러져 옮겨 간다 */}
       <nav className="tabbar" aria-label="메뉴" onClick={(e) => e.stopPropagation()}>
+        {onIndex >= 0 ? (
+          <span
+            className="tabbar-thumb"
+            aria-hidden="true"
+            style={{ transform: `translateX(${onIndex * 100}%)` }}
+          />
+        ) : null}
         {tabs.map((t) => {
-          const on =
-            t.id === 'more'
-              ? moreActive || moreOpen
-              : t.id === 'mypage'
-                ? MY_PAGE.includes(active)
-                : t.id === active;
+          const on = isOn(t.id);
           return (
             <button
               key={t.id}
@@ -178,6 +185,21 @@ function IconShirt() {
   return (
     <Svg>
       <path d="M9 4.5 L4.5 7 L6 11 L8 10.2 V19.5 H16 V10.2 L18 11 L19.5 7 L15 4.5 C14.4 6 13.3 6.8 12 6.8 C10.7 6.8 9.6 6 9 4.5 Z" />
+    </Svg>
+  );
+}
+function IconStar() {
+  return (
+    <Svg>
+      <path d="M12 4.5 L14.2 9.1 L19.2 9.7 L15.5 13.1 L16.5 18.1 L12 15.6 L7.5 18.1 L8.5 13.1 L4.8 9.7 L9.8 9.1 Z" />
+    </Svg>
+  );
+}
+function IconGear() {
+  return (
+    <Svg>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3.5 V6 M12 18 V20.5 M3.5 12 H6 M18 12 H20.5 M6 6 L7.8 7.8 M16.2 16.2 L18 18 M6 18 L7.8 16.2 M16.2 7.8 L18 6" />
     </Svg>
   );
 }

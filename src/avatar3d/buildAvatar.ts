@@ -157,6 +157,30 @@ function stick(o: THREE.Object3D, p: THREE.Vector3): THREE.Object3D {
   return o;
 }
 
+/**
+ * 매끈하게 이어지는 덩어리 (2026-11-29 "부드럽게 이어지는 형태") —
+ * 옆에서 본 윤곽 [반지름, 높이] 몇 점을 곡선으로 이어 한 바퀴 돌려 깎는다.
+ * 점은 아래에서 위로 적는다. 처음·끝 반지름을 0 으로 두면 끝이 둥글게 닫힌다.
+ * 구·원기둥을 이어 붙이면 생기던 각진 단면과 틈이 없어진다.
+ */
+function lathe(profile: [number, number][], color: string, depth = 1, rough?: number): THREE.Mesh {
+  const curve = new THREE.SplineCurve(profile.map(([r, y]) => new THREE.Vector2(r, y)));
+  const pts = curve
+    .getPoints(Math.max(48, profile.length * 10))
+    .map((p) => new THREE.Vector2(Math.max(0, p.x), p.y));
+  const m = mesh(new THREE.LatheGeometry(pts, 48), color, rough);
+  m.scale.set(1, 1, depth);
+  return m;
+}
+
+/** 같은 색의 조금 진한 쪽 (밑창·소매단처럼 한 덩어리 안의 경계) */
+function shade(color: string, dl = -0.08): string {
+  return '#' + new THREE.Color(color).offsetHSL(0, 0, dl).getHexString();
+}
+
+/** 몸통 앞뒤 납작함 — 몸·골반·조끼·치마가 같은 값을 써야 겹친 면이 맞는다 */
+const BODY_DEPTH = 0.8;
+
 /* ------------------------------------------------------------------ */
 
 function buildHead(g: THREE.Group, skin: string, hasSkin: boolean, blush: boolean) {
@@ -171,8 +195,8 @@ function buildHead(g: THREE.Group, skin: string, hasSkin: boolean, blush: boolea
     g.add(at(ear, s * 0.4, HEAD_Y - 0.03, -0.02));
   }
 
-  // 목
-  g.add(at(mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.14, 20), skin), 0, 1.0, 0));
+  // 목 — 어깨로 내려가며 살짝 퍼진다
+  g.add(lathe([[0, 0.95], [0.1, 0.96], [0.082, 1.0], [0.074, 1.06], [0.078, 1.12], [0, 1.14]], skin));
 
   if (!hasSkin) return;
 
@@ -293,23 +317,61 @@ function buildHair(g: THREE.Group, id: string | undefined, silhouette: string) {
 function buildTorso(g: THREE.Group, top: string | undefined, silhouette: string, skin: string) {
   const color = top && TOP_COLOR[top] ? TOP_COLOR[top] : silhouette;
 
-  // 몸통 — 아래가 조금 넓은 둥근 통
-  const body = mesh(new THREE.CapsuleGeometry(0.22, 0.2, 10, 28), color);
-  body.scale.set(1.08, 1, 0.78);
-  g.add(at(body, 0, 0.8, 0));
-
-  // 팔 — 살짝 벌린 A 자세. 소매는 상의 색, 끝에 손
+  // 몸통 — 아랫단(살짝 말려 들어간 단) → 허리 → 가슴 → 둥근 어깨 → 목둘레가 한 윤곽으로 이어진다
   const sleeve = top === 'top-vest' ? '#fbfaf6' : color;
+  g.add(
+    lathe(
+      [
+        [0, 0.545],
+        [0.2, 0.55],
+        [0.238, 0.575],
+        [0.24, 0.62],
+        [0.232, 0.7],
+        [0.238, 0.8],
+        [0.226, 0.9],
+        [0.19, 0.965],
+        [0.125, 0.995],
+        [0.085, 1.005],
+        [0, 1.01],
+      ],
+      sleeve,
+      BODY_DEPTH,
+    ),
+  );
+
+  // 팔 — 살짝 벌린 A 자세. 어깨는 몸통 안에서 둥글게 솟아 나오고 팔꿈치 쪽이 살짝 가늘다.
+  // 소매 끝은 한 톤 진한 단으로 접혀 있고, 그 안에서 벙어리장갑 같은 손(엄지 하나)이 나온다.
   for (const s of [-1, 1]) {
     const arm = new THREE.Group();
-    arm.position.set(s * 0.24, SHOULDER_Y - 0.04, 0);
-    arm.rotation.z = s * 0.42;
-    const upper = mesh(new THREE.CapsuleGeometry(0.075, 0.3, 8, 18), sleeve);
-    upper.position.y = -0.2;
-    arm.add(upper);
-    const hand = mesh(new THREE.SphereGeometry(0.068, 18, 14), skin);
-    hand.position.y = -0.43;
+    arm.position.set(s * 0.175, SHOULDER_Y - 0.035, 0);
+    arm.rotation.z = s * 0.4;
+    arm.add(
+      lathe(
+        [
+          [0, -0.34],
+          [0.062, -0.342],
+          [0.074, -0.325],
+          [0.07, -0.24],
+          [0.074, -0.13],
+          [0.084, -0.03],
+          [0.07, 0.04],
+          [0, 0.07],
+        ],
+        sleeve,
+      ),
+    );
+    const cuff = mesh(new THREE.TorusGeometry(0.066, 0.014, 10, 28), shade(sleeve, -0.06));
+    cuff.rotation.x = Math.PI / 2;
+    cuff.position.y = -0.33;
+    arm.add(cuff);
+    const hand = mesh(new THREE.SphereGeometry(0.064, 24, 18), skin);
+    hand.scale.set(0.95, 1.1, 0.82);
+    hand.position.y = -0.4;
     arm.add(hand);
+    const thumb = mesh(new THREE.SphereGeometry(0.026, 14, 10), skin);
+    thumb.scale.set(1, 1.3, 1);
+    thumb.position.set(-s * 0.03, -0.38, 0.045);
+    arm.add(thumb);
     g.add(arm);
   }
 
@@ -318,7 +380,9 @@ function buildTorso(g: THREE.Group, top: string | undefined, silhouette: string,
   // 깃 — 셔츠·베스트(안의 셔츠)·코트
   const collar = (c: string) => {
     for (const s of [-1, 1]) {
-      const flap = mesh(new THREE.BoxGeometry(0.11, 0.025, 0.09), c);
+      // 납작한 둥근 깃 — 상자 모서리 대신 말랑하게 (2026-11-29)
+      const flap = mesh(new THREE.SphereGeometry(0.058, 20, 12), c);
+      flap.scale.set(1, 0.24, 0.8);
       flap.rotation.set(0.5, s * 0.35, s * -0.5);
       g.add(at(flap, s * 0.07, 0.99, 0.13));
     }
@@ -326,14 +390,29 @@ function buildTorso(g: THREE.Group, top: string | undefined, silhouette: string,
 
   if (top === 'top-vest') {
     // 셔츠 위에 니트 조끼 — 아래쪽을 감싸는 통
-    const vest = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.235, 0.255, 0.36, 32, 1, true),
-      // 열린 통이라 안쪽도 그린다 — 같이 쓰는 재질을 건드리지 않게 따로 만든다
-      new THREE.MeshStandardMaterial({ color: '#f3e3bf', roughness: 0.95, side: THREE.DoubleSide }),
+    // 셔츠 몸통을 한 겹 덮는 두툼한 조끼 — 윗단·아랫단이 둥글게 말려 몸에 붙는다 (2026-11-29)
+    g.add(
+      lathe(
+        [
+          [0.2, 0.535],
+          [0.25, 0.55],
+          [0.262, 0.6],
+          [0.252, 0.7],
+          [0.258, 0.8],
+          [0.244, 0.88],
+          [0.21, 0.925],
+          [0.17, 0.935],
+        ],
+        '#f3e3bf',
+        BODY_DEPTH,
+        0.95,
+      ),
     );
-    vest.castShadow = true;
-    vest.scale.set(1.1, 1, 0.82);
-    g.add(at(vest, 0, 0.75, 0));
+    // 아랫단 고무뜨개 — 한 톤 진한 띠
+    const rib = mesh(new THREE.TorusGeometry(0.252, 0.016, 10, 48), '#e6d2a8');
+    rib.rotation.x = Math.PI / 2;
+    rib.scale.set(1, BODY_DEPTH, 1);
+    g.add(at(rib, 0, 0.56, 0));
     collar('#ffffff');
   } else if (top === 'top-shirt') {
     collar('#e8f1fa');
@@ -350,13 +429,29 @@ function buildTorso(g: THREE.Group, top: string | undefined, silhouette: string,
     const hood = mesh(new THREE.TorusGeometry(0.15, 0.06, 14, 30), '#e3b93a');
     hood.rotation.x = Math.PI / 2 - 0.25;
     g.add(at(hood, 0, 1.0, -0.03));
-    const pocket = mesh(new THREE.BoxGeometry(0.26, 0.09, 0.03), '#e3b93a');
-    g.add(at(pocket, 0, 0.66, 0.17));
+    // 캥거루 주머니 — 몸통에 붙은 둥근 덧댐
+    const pocket = mesh(new THREE.CapsuleGeometry(0.05, 0.16, 8, 20), '#e3b93a');
+    pocket.rotation.z = Math.PI / 2;
+    pocket.scale.set(1, 1, 0.32);
+    g.add(at(pocket, 0, 0.66, 0.178));
   } else if (top === 'top-coat') {
     // 무릎까지 오는 코트 자락
-    const skirt = mesh(new THREE.CylinderGeometry(0.25, 0.31, 0.42, 32), '#c79a63');
-    skirt.scale.set(1, 1, 0.78);
-    g.add(at(skirt, 0, 0.5, 0));
+    g.add(
+      lathe(
+        [
+          // 치마를 같이 입어도 그 위를 덮도록 치마 윤곽보다 늘 조금 넓다
+          [0.2, 0.27],
+          [0.33, 0.28],
+          [0.348, 0.31],
+          [0.326, 0.42],
+          [0.274, 0.56],
+          [0.252, 0.66],
+          [0.2, 0.7],
+        ],
+        '#c79a63',
+        BODY_DEPTH,
+      ),
+    );
     collar('#b5864f');
     for (const y of [0.85, 0.72, 0.58]) g.add(at(mesh(new THREE.SphereGeometry(0.02, 10, 8), '#6b4a2a'), 0.04, y, 0.2));
   }
@@ -364,36 +459,82 @@ function buildTorso(g: THREE.Group, top: string | undefined, silhouette: string,
 
 function buildLegs(g: THREE.Group, bottom: string | undefined, shoes: string | undefined, silhouette: string, skin: string) {
   const pants = bottom && BOTTOM_COLOR[bottom] ? BOTTOM_COLOR[bottom] : null;
-  // 엉덩이 — 몸통과 두 다리 사이 틈을 메운다 (치마면 치마가 덮는다)
+  const legColor = pants ?? silhouette;
+  // 골반 — 몸통 아랫단 안에서 시작해 두 다리 윗부분을 둥글게 덮는다 (치마면 치마가 덮는다)
   if (bottom !== 'bottom-skirt') {
-    const hips = mesh(new THREE.SphereGeometry(0.235, 32, 20), pants ?? silhouette);
-    hips.scale.set(1.0, 0.6, 0.74);
-    g.add(at(hips, 0, 0.6, 0));
+    g.add(
+      lathe(
+        [
+          [0, 0.46],
+          [0.12, 0.465],
+          [0.2, 0.5],
+          [0.226, 0.56],
+          [0.222, 0.63],
+          [0, 0.66],
+        ],
+        legColor,
+        BODY_DEPTH,
+      ),
+    );
   }
   for (const s of [-1, 1]) {
     if (bottom === 'bottom-skirt') {
-      g.add(at(mesh(new THREE.CapsuleGeometry(0.055, 0.32, 8, 16), skin), s * 0.1, 0.3, 0));
+      // 맨다리 — 종아리가 살짝 도톰하고 발목에서 신발로 들어간다
+      const leg = lathe([[0, 0.08], [0.05, 0.09], [0.048, 0.2], [0.056, 0.32], [0.062, 0.46], [0, 0.5]], skin);
+      g.add(at(leg, s * 0.1, 0, 0));
     } else {
-      // 통 넓은 바지 (참고 이미지)
-      const leg = mesh(new THREE.CylinderGeometry(0.1, 0.115, 0.52, 24), pants ?? silhouette);
-      g.add(at(leg, s * 0.11, 0.36, 0));
+      // 통 넓은 바지 (참고 이미지) — 밑단으로 갈수록 살짝 넓어지고 끝이 둥글게 접힌다
+      const leg = lathe(
+        [
+          [0, 0.1],
+          [0.1, 0.103],
+          [0.118, 0.125],
+          [0.114, 0.25],
+          [0.106, 0.42],
+          [0.104, 0.54],
+          [0, 0.6],
+        ],
+        legColor,
+      );
+      g.add(at(leg, s * 0.11, 0, 0));
+      const hem = mesh(new THREE.TorusGeometry(0.11, 0.012, 8, 32), shade(legColor, -0.05));
+      hem.rotation.x = Math.PI / 2;
+      g.add(at(hem, s * 0.11, 0.122, 0));
     }
-    // 둥근 신발
+    // 둥근 신발 — 앞코가 동그란 몸통 + 한 톤 진한 밑창
     const color = shoes && SHOE_COLOR[shoes] ? SHOE_COLOR[shoes] : silhouette;
-    const shoe = mesh(new THREE.CapsuleGeometry(0.08, 0.1, 8, 18), color, shoes === 'shoes-dress' ? 0.45 : 0.85);
-    shoe.rotation.x = Math.PI / 2;
-    shoe.scale.set(1, 1, 0.75);
-    g.add(at(shoe, s * 0.11, 0.065, 0.04));
+    const shoe = mesh(new THREE.SphereGeometry(0.09, 28, 20), color, shoes === 'shoes-dress' ? 0.45 : 0.85);
+    shoe.scale.set(1, 0.7, 1.45);
+    g.add(at(shoe, s * 0.11, 0.07, 0.035));
+    const sole = mesh(
+      new THREE.CylinderGeometry(0.088, 0.085, 0.024, 28),
+      shade(color, shoes === 'shoes-sneakers' ? -0.12 : -0.1),
+    );
+    sole.scale.set(1, 1, 1.45);
+    g.add(at(sole, s * 0.11, 0.016, 0.035));
     if (shoes === 'shoes-sneakers') {
       // 초록 뒤축 (참고 이미지)
       const heel = mesh(new THREE.SphereGeometry(0.03, 12, 10), '#6fa36b');
-      g.add(at(heel, s * 0.11, 0.08, -0.09));
+      g.add(at(heel, s * 0.11, 0.08, -0.1));
     }
   }
   if (bottom === 'bottom-skirt') {
-    const skirt = mesh(new THREE.CylinderGeometry(0.23, 0.33, 0.3, 32), '#34466e');
-    skirt.scale.set(1, 1, 0.8);
-    g.add(at(skirt, 0, 0.5, 0));
+    // A 라인 치마 — 허리에서 둥글게 시작해 밑단이 살짝 말려 들어간다
+    g.add(
+      lathe(
+        [
+          [0, 0.34],
+          [0.29, 0.345],
+          [0.32, 0.37],
+          [0.29, 0.46],
+          [0.245, 0.58],
+          [0.228, 0.64],
+          [0, 0.67],
+        ],
+        '#34466e',
+        BODY_DEPTH,
+      ),
+    );
   }
 }
 
@@ -430,6 +571,12 @@ function buildAccessories(g: THREE.Group, eq: Equipped) {
     const crown = mesh(new THREE.SphereGeometry(HEAD_R + 0.055, 48, 20, 0, Math.PI * 2, 0, Math.PI * 0.42), '#4f74c4');
     crown.scale.set(1, 0.9, 0.95);
     g.add(at(crown, 0, HEAD_Y + 0.04, 0));
+    // 정수리 아랫단을 둥글게 말아 칼로 자른 듯한 테두리를 없앤다 (2026-11-29)
+    const capR = HEAD_R + 0.055;
+    const edge = mesh(new THREE.TorusGeometry(capR * Math.sin(Math.PI * 0.42), 0.018, 10, 64), '#4f74c4');
+    edge.rotation.x = Math.PI / 2;
+    edge.scale.set(1, 0.95, 1);
+    g.add(at(edge, 0, HEAD_Y + 0.04 + capR * Math.cos(Math.PI * 0.42) * 0.9, 0));
     const brim = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.025, 32, 1, false, 0, Math.PI), '#3e5fa6');
     brim.rotation.y = Math.PI / 2;
     brim.scale.set(1, 1, 1.6);
