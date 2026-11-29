@@ -350,6 +350,7 @@ export const UPDATE_LOG: CategoryLog[] = [
       {
         screen: '기법 화면 (공통)',
         changes: [
+          { kind: '추가', date: '11-29', text: '멈추기 버튼 — 누르면 저절로 넘어가지 않고 진행 막대·호흡 그림이 그 자리에 서요. 이어 하기를 누르면 남은 시간만큼 이어 가요' },
           {
             kind: '추가',
             date: '11-27',
@@ -362,6 +363,7 @@ export const UPDATE_LOG: CategoryLog[] = [
       {
         screen: '느린 호흡',
         changes: [
+          { kind: '추가', date: '11-29', text: '젤라또 가게 테마: 젤라또 콘이 숨에 맞춰 커졌다 작아지고, 첫 화면은 "젤라또가 커질 때 숨을 들이쉬고, / 작아질 때 내쉬며 식혀봐요"' },
           {
             kind: '수정',
             date: '11-24',

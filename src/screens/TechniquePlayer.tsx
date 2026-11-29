@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Lines } from '../components/Lines';
 import { TECHNIQUE_LABELS } from '../constants';
 import { fillName, scriptName } from '../lib/josa';
-import { foodShape } from './menu/FoodIcon';
+import { foodShape, gelatoConeShape } from './menu/FoodIcon';
+import { useShop } from '../lib/shop';
 import { TechniqueArt } from './menu/TechniqueArt';
 import { TECHNIQUE_SCRIPTS } from '../scripts/techniques';
 import type { ScriptOption, ScriptStep } from '../scripts/techniques';
@@ -65,12 +66,37 @@ export function TechniquePlayer({
   const advanceRef = useRef(advance);
   advanceRef.current = advance;
 
-  // 선택 화면은 응답을 기다린다. 나머지는 시간이 지나면 자동으로 넘어간다.
+  /*
+   * 멈추기 (2026-11-29 사용자 요청) — 시간이 지나 저절로 넘어가는 것을 멈춘다.
+   * 멈춘 동안은 남은 시간·진행 막대·호흡 그림이 그 자리에 선다. '이어 하기'를 누르면 남은 만큼 이어 간다.
+   * 멈춘 채로 '다음'·'이전'을 누르면 멈춘 상태 그대로 그 단계로 간다 (손으로 넘기며 보기).
+   */
+  const [paused, setPaused] = useState(false);
+  const remainingRef = useRef(0);
+  const timedStepRef = useRef<ScriptStep | null>(null);
+
+  // 선택 화면은 응답을 기다린다. 나머지는 시간이 지나면 자동으로 넘어간다 (멈추지 않았으면).
   useEffect(() => {
     if (step.kind === 'choice') return;
-    const timer = setTimeout(() => advanceRef.current(), step.seconds * 1000);
-    return () => clearTimeout(timer);
-  }, [index, step]);
+    if (timedStepRef.current !== step) {
+      timedStepRef.current = step;
+      remainingRef.current = step.seconds * 1000;
+    }
+    if (paused) return;
+    const started = Date.now();
+    const timer = setTimeout(() => advanceRef.current(), remainingRef.current);
+    return () => {
+      clearTimeout(timer);
+      remainingRef.current = Math.max(0, remainingRef.current - (Date.now() - started));
+    };
+  }, [index, step, paused]);
+
+  function togglePause() {
+    setPaused((p) => {
+      if (!p) stopSpeaking();
+      return !p;
+    });
+  }
 
   function pick(step: Extract<ScriptStep, { kind: 'choice' }>, option: ScriptOption) {
     // '지금 바로 확인 필요'는 여러 개 고르기에서도 누르는 즉시 안내로 간다 (명세 8.4)
@@ -98,8 +124,11 @@ export function TechniquePlayer({
 
   /* ---------- 음성 안내 · 진동 박자 · 화면 꺼짐 막기 (2026-11-27) ---------- */
   const [guide, setGuide] = useState<GuidePrefs>(loadGuidePrefs);
-  const stepText =
-    step.kind === 'text' ? fillName(step.text, name) : step.kind === 'choice' ? step.text : null;
+  const shop = useShop();
+  // 젤라또 가게 테마면 대신 쓰는 글이 있는 단계가 있다 (느린 호흡 첫 화면, 2026-11-29)
+  const textOf = (s: Extract<ScriptStep, { kind: 'text' }>) =>
+    fillName(shop === 'gelato' && s.gelatoText ? s.gelatoText : s.text, name);
+  const stepText = step.kind === 'text' ? textOf(step) : step.kind === 'choice' ? step.text : null;
 
   // 기법 도중에는 화면이 꺼지지 않게, 나가면 읽던 것도 멈춘다
   useEffect(() => {
@@ -132,12 +161,13 @@ export function TechniquePlayer({
   }
 
   function onBreathPhase(phase: 'in' | 'out') {
+    if (paused) return;
     if (guide.voice) speak(phase === 'in' ? '들이쉬고' : '내쉬고');
     if (guide.haptic) buzz(phase === 'in' ? 90 : [40, 60, 40]);
   }
 
   return (
-    <div className="app app-paper">
+    <div className={`app app-paper${paused ? ' is-paused' : ''}`}>
       <div className="topbar">
         {/* 왼쪽 위 뒤로 — 대본 안에서 한 칸 뒤로, 첫 칸이면 흐름의 앞 단계로 */}
         {index > 0 || onBack ? (
@@ -168,9 +198,20 @@ export function TechniquePlayer({
         ))}
       </div>
 
-      {/* 음성 안내 · 진동 박자 켜기 (2026-11-27). 진동은 지원하는 기기(주로 안드로이드)에서만 보인다 */}
-      {speechAvailable || hapticAvailable ? (
+      {/* 멈추기 · 음성 안내 · 진동 박자 (2026-11-27, 멈추기는 11-29). 진동은 지원하는 기기(주로 안드로이드)에서만 보인다.
+          선택 화면은 저절로 넘어가지 않으므로 멈추기가 없다. */}
+      {step.kind !== 'choice' || speechAvailable || hapticAvailable ? (
         <div className="guide-toggles">
+          {step.kind !== 'choice' ? (
+            <button
+              type="button"
+              className={`guide-chip pause-chip${paused ? ' is-on' : ''}`}
+              aria-pressed={paused}
+              onClick={togglePause}
+            >
+              <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span> {paused ? '이어 하기' : '멈추기'}
+            </button>
+          ) : null}
           {speechAvailable ? (
             <button
               type="button"
@@ -202,15 +243,11 @@ export function TechniquePlayer({
         {step.kind === 'text' ? (
           <>
             {/* 말풍선이면 글이 그림 위에, 아니면 그림 아래에 온다 */}
-            {step.speech ? (
-              <p className="art-bubble">{fillName(step.text, name)}</p>
-            ) : null}
+            {step.speech ? <p className="art-bubble">{textOf(step)}</p> : null}
 
             {step.art ? <TechniqueArt kind={step.art} /> : null}
 
-            {step.speech ? null : (
-              <ScriptText text={fillName(step.text, name)} />
-            )}
+            {step.speech ? null : <ScriptText text={textOf(step)} />}
           </>
         ) : null}
 
@@ -220,6 +257,8 @@ export function TechniquePlayer({
             inhaleSec={step.inhaleSec}
             exhaleSec={step.exhaleSec}
             onPhase={onBreathPhase}
+            paused={paused}
+            gelato={shop === 'gelato'}
           />
         ) : null}
 
@@ -292,7 +331,7 @@ function ScriptText({
 
 /** 명세 8.1 [2] — 들숨 4초, 날숨 6초로 8번.
  *
- * 김이 나는 팥붕어빵이 숨에 맞춰 커졌다 작아진다.
+ * 김이 나는 팥붕어빵(젤라또 가게 테마면 젤라또 콘)이 숨에 맞춰 커졌다 작아진다.
  * 김은 붕어빵과 한 그림이라 같이 커지고, 올라가는 움직임은 따로 돈다.
  */
 function BreathingCircle({
@@ -300,23 +339,42 @@ function BreathingCircle({
   inhaleSec,
   exhaleSec,
   onPhase,
+  paused = false,
+  gelato = false,
 }: {
   cycles: number;
   inhaleSec: number;
   exhaleSec: number;
   /** 들숨·날숨이 바뀔 때마다 (음성·진동 박자, 2026-11-27) */
   onPhase?: (phase: 'in' | 'out') => void;
+  /** 멈춤 (2026-11-29) — 그림과 박자가 그 자리에 선다 */
+  paused?: boolean;
+  /** 젤라또 가게 테마 — 붕어빵 대신 젤라또 콘 (2026-11-29) */
+  gelato?: boolean;
 }) {
   const cycleSec = inhaleSec + exhaleSec;
   const [phase, setPhase] = useState<'in' | 'out'>('in');
   const onPhaseRef = useRef(onPhase);
   onPhaseRef.current = onPhase;
+  // 멈춘 시간을 빼고 센다
+  const pausedRef = useRef(paused);
+  const pausedTotal = useRef(0);
+  const pausedAt = useRef<number | null>(null);
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (paused) pausedAt.current = Date.now();
+    else if (pausedAt.current !== null) {
+      pausedTotal.current += Date.now() - pausedAt.current;
+      pausedAt.current = null;
+    }
+  }, [paused]);
 
   useEffect(() => {
     const started = Date.now();
     let last: 'in' | 'out' | null = null;
     const tick = () => {
-      const elapsed = (Date.now() - started) / 1000;
+      if (pausedRef.current) return;
+      const elapsed = (Date.now() - started - pausedTotal.current) / 1000;
       // 정해진 횟수가 끝나면 더 알리지 않는다
       if (elapsed >= cycleSec * cycles) return;
       const within = elapsed % cycleSec;
@@ -333,7 +391,7 @@ function BreathingCircle({
   }, [cycleSec, inhaleSec, cycles]);
 
   return (
-    <div className="breath">
+    <div className={`breath${paused ? ' is-paused' : ''}`}>
       <svg
         className="breath-fish run"
         viewBox="0 0 64 106"
@@ -344,14 +402,23 @@ function BreathingCircle({
         aria-hidden="true"
         focusable="false"
       >
-        <g className="breath-steam">
-          <path d="M21 52 C15 41 25 35 19 23 C16 16 20 12 18 7" />
-          <path d="M33 54 C27 42 37 36 31 24 C28 16 32 12 30 6" />
-          <path d="M45 52 C39 41 49 35 43 24 C40 17 44 13 42 9" />
-        </g>
-        <g transform="translate(0,58)">{foodShape('taiyakiRed')}</g>
+        {gelato ? (
+          // 젤라또 콘 — 차가워서 김은 없다
+          gelatoConeShape('breath-cone-clip')
+        ) : (
+          <>
+            <g className="breath-steam">
+              <path d="M21 52 C15 41 25 35 19 23 C16 16 20 12 18 7" />
+              <path d="M33 54 C27 42 37 36 31 24 C28 16 32 12 30 6" />
+              <path d="M45 52 C39 41 49 35 43 24 C40 17 44 13 42 9" />
+            </g>
+            <g transform="translate(0,58)">{foodShape('taiyakiRed')}</g>
+          </>
+        )}
       </svg>
-      <div className="breath-phase">{phase === 'in' ? '들이쉬고' : '내쉬고'}</div>
+      <div className="breath-phase">
+        {paused ? '멈췄어요' : phase === 'in' ? '들이쉬고' : '내쉬고'}
+      </div>
     </div>
   );
 }

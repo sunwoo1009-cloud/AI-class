@@ -1,4 +1,5 @@
-import { foodShape } from './FoodIcon';
+import { foodShape, gelatoConeShape } from './FoodIcon';
+import { useShop } from '../../lib/shop';
 
 export type ArtKind =
   /** 김이 걷힌 팥붕어빵 (명세 8.1 [3]) */
@@ -12,8 +13,17 @@ export type ArtKind =
 
 /** 기법 화면에 붙는 그림. 글이 뜻을 다 담으므로 그림은 읽어주지 않는다. */
 export function TechniqueArt({ kind }: { kind: ArtKind }) {
+  const shop = useShop();
   switch (kind) {
     case 'taiyakiCool':
+      // 젤라또 가게 테마 (2026-11-29) — 느린 호흡 마지막 화면도 젤라또 콘
+      if (shop === 'gelato') {
+        return (
+          <svg className="script-art is-tall" viewBox="0 0 64 106" aria-hidden="true" focusable="false">
+            {gelatoConeShape('cone-art-clip')}
+          </svg>
+        );
+      }
       return (
         <svg
           className="script-art"

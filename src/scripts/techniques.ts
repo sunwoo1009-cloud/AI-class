@@ -18,6 +18,8 @@ export type ScriptStep =
       kind: 'text';
       seconds: number;
       text: string;
+      /** 젤라또 가게 테마일 때 대신 보여줄 글 (2026-11-29, 명세 8.9). 없으면 text */
+      gelatoText?: string;
       /** 글과 함께 보여줄 그림 */
       art?: ArtKind;
       /** 글을 그림 위 말풍선 안에 넣는다 */
@@ -70,6 +72,8 @@ const slowBreathing: TechniqueScript = {
         '붕어빵이 커질 때 숨을 들이쉬고,',
         '작아질 때 내쉬며 식혀봐요',
       ),
+      // 사용자가 정한 문구 (2026-11-29)
+      gelatoText: lines('젤라또가 커질 때 숨을 들이쉬고,', '작아질 때 내쉬며 식혀봐요'),
     },
     { kind: 'breathing', seconds: 80, cycles: 8, inhaleSec: 4, exhaleSec: 6 },
     {

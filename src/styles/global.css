@@ -685,6 +685,17 @@ button {
   width: 0;
 }
 
+/* 멈춤 (2026-11-29) — 진행 막대·호흡 그림·김이 그 자리에 선다 */
+.app.is-paused .progress-fill,
+.breath.is-paused .breath-fish,
+.breath.is-paused .breath-steam path {
+  animation-play-state: paused;
+}
+
+.breath.is-paused .breath-phase {
+  color: var(--text-muted);
+}
+
 /* --- 호흡 원 --- */
 
 .breath {
