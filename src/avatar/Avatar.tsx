@@ -108,6 +108,9 @@ export function Avatar({
       {equipped.neck === 'acc-tie' ? <Tie /> : null}
       {equipped.neck === 'acc-scarf' ? <Scarf /> : null}
 
+      {/* 숄더백 (2026-11-29) — 왼쪽 어깨에서 오른쪽 허리로 걸친 끈 + 허리춤 가방 */}
+      {equipped.bag === 'acc-shoulderbag' ? <ShoulderBag /> : null}
+
       {/* 가방 끈 */}
       {equipped.bag === 'acc-backpack' ? (
         <g fill="none" stroke="#45444c" strokeWidth="5" strokeLinecap="round">
@@ -437,8 +440,21 @@ function Tie() {
   const o = { stroke: OUTLINE, strokeWidth: 1.6, strokeLinejoin: 'round' as const };
   return (
     <g fill="#2f3e6b">
+      {/* 2026-11-29 — 길게, 아래로 갈수록 넓어지다가 끝만 짧게 V 로 */}
       <path d="M56 97 L64 97 L62.5 103 L57.5 103 Z" {...o} />
-      <path d="M57.5 103 L62.5 103 L65 126 L60 132 L55 126 Z" {...o} />
+      <path d="M57.8 103 L62.2 103 L66.5 135 L60 141 L53.5 135 Z" {...o} />
+    </g>
+  );
+}
+
+function ShoulderBag() {
+  const o = { stroke: OUTLINE, strokeWidth: 1.6, strokeLinejoin: 'round' as const };
+  return (
+    <g>
+      <path d="M44 96 L82 136" fill="none" stroke="#8a5a3c" strokeWidth="4" strokeLinecap="round" />
+      <rect x="68" y="133" width="24" height="18" rx="5" fill="#a86f48" {...o} />
+      <path d="M68 138 Q68 133 73 133 L87 133 Q92 133 92 138 L92 142 Q80 146 68 142 Z" fill="#8a5a3c" {...o} />
+      <circle cx="80" cy="143.5" r="1.6" fill="#e3c27a" />
     </g>
   );
 }

@@ -68,7 +68,7 @@ const acc = (id: string, name: string, slot: Slot): Item => ({
   price: PRICE.accessory,
 });
 
-/** 1차 아이템 25개 */
+/** 아이템 26개 (1차 25개 + 2026-11-29 숄더백) */
 export const ITEMS: Item[] = [
   basic('skin-1', '밝은 피부', 'skin'),
   basic('skin-2', '중간 피부', 'skin'),
@@ -100,6 +100,8 @@ export const ITEMS: Item[] = [
   acc('acc-scarf', '목도리', 'neck'),
   acc('acc-cap', '볼캡', 'hat'),
   acc('acc-backpack', '백팩', 'bag'),
+  // 2026-11-29 사용자 요청 — 백팩과 같은 가방 칸이라 둘 중 하나만 멘다
+  acc('acc-shoulderbag', '숄더백', 'bag'),
 ];
 
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));

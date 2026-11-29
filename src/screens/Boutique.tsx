@@ -12,6 +12,7 @@ import {
 import type { Category, Closet, Item, Slot } from '../lib/boutique';
 import { loadCloset, loadStampTotal, saveCloset } from '../storage/store';
 import { BackButton, TabSwitch } from '../components/ui';
+import { StampIcon } from '../components/StampIcon';
 import { Avatar3DLazy, Thumb3D } from '../avatar3d/Avatar3DLazy';
 
 interface Props {
@@ -257,12 +258,3 @@ export function Boutique({ onBack }: Props) {
   );
 }
 
-function StampIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--stamp-ink)" strokeWidth="2" />
-      <ellipse cx="11" cy="12.5" rx="5.5" ry="4" fill="var(--stamp-ink)" />
-      <path d="M15.5 12.5 L19 9.5 L19 15.5 Z" fill="var(--stamp-ink)" />
-    </svg>
-  );
-}

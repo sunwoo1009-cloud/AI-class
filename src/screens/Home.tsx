@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { isEveningScene } from '../lib/devTime';
 import { StallPhotoScene } from '../scenes/StallPhotoScene';
+import { StampIcon } from '../components/StampIcon';
+import { loadStampBalance } from '../storage/store';
 import { SpeechBubble } from './home/SpeechBubble';
 import { NUDGE_TEXT } from '../lib/sessionCalendar';
 
@@ -23,6 +25,8 @@ const BUBBLE_DELAY_MS = 1000;
 export function Home({ onStartCheckIn, onOpenJournal, nudge }: Props) {
   const evening = isEveningScene();
   const [bubbleShown, setBubbleShown] = useState(false);
+  // 지금 가진 붕어빵 도장 — 쿠폰 모음·옷장과 같은 수(모은 도장 − 옷장에서 쓴 도장)
+  const [stamps] = useState(loadStampBalance);
 
   // 처음 1초는 장면만 보여준다
   useEffect(() => {
@@ -32,6 +36,12 @@ export function Home({ onStartCheckIn, onOpenJournal, nudge }: Props) {
 
   return (
     <StallPhotoScene lit={evening}>
+      {/* 오른쪽 위 — 지금 붕어빵 도장 수 (2026-11-29) */}
+      <div className="home-stamps" role="status" aria-label={`붕어빵 도장 ${stamps}개`}>
+        <StampIcon size={22} />
+        <span className="home-stamps-label">도장</span>
+        <span className="home-stamps-num">{stamps}</span>
+      </div>
       {nudge ? (
         <div className="home-nudge" role="status">
           <p>{NUDGE_TEXT}</p>

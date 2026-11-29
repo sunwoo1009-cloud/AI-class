@@ -9,8 +9,8 @@ const LOOKS: { name: string; eq: Equipped }[] = [
   },
   { name: '아무것도 안 입음', eq: {} },
   {
-    name: '셔츠·넥타이·슬랙스·구두·안경',
-    eq: { skin: 'skin-2', hair: 'hair-bob', top: 'top-shirt', bottom: 'bottom-slacks', shoes: 'shoes-dress', glasses: 'acc-glasses', neck: 'acc-tie' },
+    name: '셔츠·넥타이·슬랙스·구두·안경·숄더백',
+    eq: { skin: 'skin-2', hair: 'hair-bob', top: 'top-shirt', bottom: 'bottom-slacks', shoes: 'shoes-dress', glasses: 'acc-glasses', neck: 'acc-tie', bag: 'acc-shoulderbag' },
   },
   {
     name: '후드티·청바지·백팩·포니테일',

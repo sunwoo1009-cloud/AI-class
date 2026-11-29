@@ -551,12 +551,32 @@ function buildAccessories(g: THREE.Group, eq: Equipped) {
     g.add(bridge);
   }
   if (eq.neck === 'acc-tie') {
-    const knot = mesh(new THREE.SphereGeometry(0.03, 12, 10), '#2f3e6b');
-    g.add(at(knot, 0, 0.95, 0.17));
-    const blade = mesh(new THREE.ConeGeometry(0.045, 0.22, 4), '#2f3e6b');
-    blade.rotation.set(Math.PI, Math.PI / 4, 0);
-    blade.scale.set(1, 1, 0.3);
-    g.add(at(blade, 0, 0.82, 0.18));
+    // 2026-11-29 "짧고 아래로 갈수록 뾰족해" 고침 — 진짜 넥타이 모양:
+    // 매듭 아래가 가장 좁고, 내려갈수록 넓어지다가 끝만 짧은 V 로 접힌다. 배꼽 근처까지 길게.
+    const TIE = '#2f3e6b';
+    const knot = mesh(new THREE.SphereGeometry(0.034, 18, 14), TIE);
+    knot.scale.set(1, 0.85, 0.6);
+    g.add(at(knot, 0, 0.952, 0.168));
+    const outline = new THREE.Shape();
+    outline.moveTo(-0.016, 0);
+    outline.lineTo(0.016, 0);
+    outline.lineTo(0.046, -0.25);
+    outline.lineTo(0, -0.295);
+    outline.lineTo(-0.046, -0.25);
+    outline.closePath();
+    const blade = mesh(
+      new THREE.ExtrudeGeometry(outline, {
+        depth: 0.008,
+        bevelEnabled: true,
+        bevelThickness: 0.004,
+        bevelSize: 0.004,
+        bevelSegments: 3,
+      }),
+      TIE,
+    );
+    // 가슴 곡면을 따라 아래쪽이 살짝 앞으로
+    blade.rotation.x = -0.07;
+    g.add(at(blade, 0, 0.93, 0.176));
   }
   if (eq.neck === 'acc-scarf') {
     const wrap = mesh(new THREE.TorusGeometry(0.15, 0.055, 14, 30), '#c8524a');
@@ -593,6 +613,78 @@ function buildAccessories(g: THREE.Group, eq: Equipped) {
       strap.rotation.y = Math.PI / 2;
       g.add(at(strap, s * 0.13, 0.84, -0.06));
     }
+  }
+  if (eq.bag === 'acc-shoulderbag') {
+    // 숄더백 (2026-11-29) — 한쪽 어깨에서 몸을 가로질러 반대쪽 허리춤으로 메는 가방.
+    // 끈은 어깨 위 → 가슴 앞 대각선 → 가방 → 옆구리 → 등 뒤 대각선 → 어깨로 닫힌 고리.
+    const LEATHER = '#a86f48';
+    const STRAP = '#8a5a3c';
+    const loop = new THREE.CatmullRomCurve3(
+      [
+        [-0.14, 1.0, 0.0],
+        [-0.1, 0.95, 0.16],
+        [0.02, 0.8, 0.207],
+        [0.12, 0.66, 0.2],
+        [0.2, 0.585, 0.205],
+        [0.262, 0.62, 0.06],
+        [0.19, 0.75, -0.15],
+        [0.0, 0.88, -0.2],
+        [-0.12, 0.97, -0.13],
+      ].map(([x, y, z]) => new THREE.Vector3(x, y, z)),
+      true,
+    );
+    g.add(mesh(new THREE.TubeGeometry(loop, 160, 0.012, 8, true), STRAP));
+
+    // 가방 몸체 — 모서리가 둥근 납작한 덩어리
+    const w = 0.2;
+    const h = 0.15;
+    const r = 0.035;
+    const body = new THREE.Shape();
+    body.moveTo(-w / 2 + r, -h / 2);
+    body.lineTo(w / 2 - r, -h / 2);
+    body.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+    body.lineTo(w / 2, h / 2 - r);
+    body.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+    body.lineTo(-w / 2 + r, h / 2);
+    body.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+    body.lineTo(-w / 2, -h / 2 + r);
+    body.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+    const bag = mesh(
+      new THREE.ExtrudeGeometry(body, {
+        depth: 0.04,
+        bevelEnabled: true,
+        bevelThickness: 0.014,
+        bevelSize: 0.014,
+        bevelSegments: 4,
+        curveSegments: 10,
+      }),
+      LEATHER,
+    );
+    bag.rotation.y = 0.18;
+    g.add(at(bag, 0.13, 0.5, 0.17));
+
+    // 덮개 — 윗부분을 덮고 아래가 둥글게 내려온다 + 금색 잠금 단추
+    const flap = new THREE.Shape();
+    flap.moveTo(-w / 2, 0);
+    flap.lineTo(w / 2, 0);
+    flap.lineTo(w / 2, -0.04);
+    flap.quadraticCurveTo(0, -0.095, -w / 2, -0.04);
+    flap.closePath();
+    const flapMesh = mesh(
+      new THREE.ExtrudeGeometry(flap, {
+        depth: 0.006,
+        bevelEnabled: true,
+        bevelThickness: 0.005,
+        bevelSize: 0.008,
+        bevelSegments: 3,
+        curveSegments: 12,
+      }),
+      STRAP,
+    );
+    flapMesh.rotation.y = 0.18;
+    g.add(at(flapMesh, 0.13 + 0.06 * Math.sin(0.18), 0.5 + h / 2 + 0.004, 0.17 + 0.06 * Math.cos(0.18)));
+    const clasp = mesh(new THREE.SphereGeometry(0.012, 12, 10), '#e3c27a', 0.4);
+    g.add(at(clasp, 0.13 + 0.072 * Math.sin(0.18), 0.5 + h / 2 - 0.075, 0.17 + 0.072 * Math.cos(0.18)));
   }
 }
 
