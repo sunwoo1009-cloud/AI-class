@@ -81,15 +81,18 @@
 }
 
 /* --- 홈: 파스텔 젤라또 가게 (2026-11-29 세로 그림으로 바꿈) ---
-   붕어빵 노점처럼 화면을 꽉 채운다(cover). 위쪽 빈 벽에 말풍선, 아래 바닥에 탭 막대가 온다.
-   그림 밖으로 비는 곳이 생겨도 벽 색으로 보이게 바탕을 칠해 둔다 */
+   화면을 꽉 채우면(cover) 화면이 그림보다 길쭉한 휴대폰에서 판매대 양 끝이 잘렸다.
+   그래서 그림을 화면 폭에 맞춰 위에 붙인다 — 판매대가 늘 끝까지 보인다.
+   아래에 남는 자리는 그림 바닥 색으로 이어 칠하고, 거기에 탭 막대가 온다. */
 .stall-photo.is-gelato {
-  background: #f8e3cf;
+  background: #f6cfab;
 }
 
 .stall-photo.is-gelato .gelato-bg {
-  object-fit: cover;
-  object-position: center bottom;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: auto;
+  object-fit: fill;
 }
 
 /* 홈 말풍선 두 버튼 — 체크인은 액센트 민트, 일기는 세컨더리 크림 */
