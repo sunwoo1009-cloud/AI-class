@@ -20,7 +20,7 @@ export function TechniqueArt({ kind }: { kind: ArtKind }) {
       if (shop === 'gelato') {
         return (
           <svg className="script-art is-tall" viewBox="0 0 64 106" aria-hidden="true" focusable="false">
-            {gelatoConeShape('cone-art-clip')}
+            {gelatoConeShape()}
           </svg>
         );
       }

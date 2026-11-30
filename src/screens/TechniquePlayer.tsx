@@ -404,7 +404,7 @@ function BreathingCircle({
       >
         {gelato ? (
           // 젤라또 콘 — 차가워서 김은 없다
-          gelatoConeShape('breath-cone-clip')
+          gelatoConeShape()
         ) : (
           <>
             <g className="breath-steam">

@@ -144,35 +144,23 @@ function gelato(scoop: string, shade: string, bits?: string) {
 }
 
 /**
- * 젤라또 콘 (2026-11-29, 젤라또 가게 테마의 느린 호흡) — viewBox 0 0 64 106 아래쪽에 선다.
- * 딸기 핑크 한 덩이 + 와플 콘. clipId 는 화면에 둘 이상 그려도 겹치지 않게 부르는 쪽이 준다.
+ * 젤라또 콘 (젤라또 가게 테마의 느린 호흡 — 숨 쉬는 그림과 마지막 화면) — viewBox 0 0 64 106 을 채운다.
+ * 2026-11-30 사용자가 준 클레이 바닐라 콘 그림으로 바꿨다 (전에는 손으로 그린 딸기 콘 SVG).
+ * public/images/gelato/cone-vanilla.png ← design/gelato-vanilla-cone-source.png (tools/gelato-vanilla-cone.mjs).
+ * 가로:세로 = 211:373.
  */
-export function gelatoConeShape(clipId: string) {
-  const line = { stroke: '#6b5133', strokeWidth: 2, strokeLinejoin: 'round' as const };
-  const cone = 'M13 64 H51 L33.5 103 H30.5 Z';
+export function gelatoConeShape() {
+  const h = 104;
+  const w = (h * 211) / 373;
   return (
-    <>
-      <defs>
-        <clipPath id={clipId}>
-          <path d={cone} />
-        </clipPath>
-      </defs>
-      <path d={cone} fill="#e8b878" {...line} />
-      <g clipPath={`url(#${clipId})`} stroke="#c58f4f" strokeWidth="1.6" fill="none">
-        <path d="M6 70 L40 104 M18 64 L52 98 M30 62 L60 92 M58 70 L24 104 M46 64 L12 98 M34 62 L4 92" />
-      </g>
-      <path
-        d="M9 60 C5 44 17 30 32 31 C47 30 59 44 55 60 C52 61 51 66 47 64 C44 67 40 62 37 66 C34 62 30 67 27 64 C24 67 20 62 17 65 C14 62 12 63 9 60 Z"
-        fill="#f4a7b9"
-        {...line}
-      />
-      <ellipse cx="23" cy="42" rx="6" ry="3.4" fill="#ffffff" opacity="0.55" transform="rotate(-24 23 42)" />
-      <g fill="#c94a62">
-        <circle cx="38" cy="44" r="1.7" />
-        <circle cx="45" cy="52" r="1.5" />
-        <circle cx="29" cy="53" r="1.5" />
-      </g>
-    </>
+    <image
+      href={`${import.meta.env.BASE_URL}images/gelato/cone-vanilla.png`}
+      x={(64 - w) / 2}
+      y={1}
+      width={w}
+      height={h}
+      preserveAspectRatio="xMidYMid meet"
+    />
   );
 }
 
