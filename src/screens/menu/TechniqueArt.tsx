@@ -4,7 +4,7 @@ import { useShop } from '../../lib/shop';
 export type ArtKind =
   /** 김이 걷힌 팥붕어빵 (명세 8.1 [3]) */
   | 'taiyakiCool'
-  /** 김이 나는 슈크림 붕어빵 (명세 8.6 [1]) */
+  /** 김이 나는 슈크림 붕어빵 (명세 8.6 [1]). 젤라또 가게 테마면 세 그림 모두 젤라또 콘 */
   | 'creamSteam'
   /** 식힘망 위의 슈크림 붕어빵과 물음표 (명세 8.6 [2]) */
   | 'creamRack'
@@ -36,6 +36,13 @@ export function TechniqueArt({ kind }: { kind: ArtKind }) {
       );
 
     case 'creamSteam':
+      if (shop === 'gelato') {
+        return (
+          <svg className="script-art is-tall" viewBox="0 0 64 106" aria-hidden="true" focusable="false">
+            <ConeImage x={3.4} y={3} h={100} />
+          </svg>
+        );
+      }
       return (
         <svg
           className="script-art is-tall"
@@ -53,6 +60,23 @@ export function TechniqueArt({ kind }: { kind: ArtKind }) {
       );
 
     case 'creamRack':
+      if (shop === 'gelato') {
+        return (
+          <svg className="script-art is-wide" viewBox="0 0 104 76" aria-hidden="true" focusable="false">
+            <g className="art-rack">
+              <rect x="10" y="44" width="84" height="9" rx="2" />
+              <path d="M21 44 V53 M31 44 V53 M42 44 V53 M52 44 V53 M62 44 V53 M73 44 V53 M83 44 V53" />
+              <path d="M16 53 V60 M88 53 V60" />
+            </g>
+            <ConeImage x={39} y={1} h={44} />
+            <g className="art-marks">
+              <text x="4" y="30">?</text>
+              <text x="92" y="20">?</text>
+              <text x="90" y="48">?</text>
+            </g>
+          </svg>
+        );
+      }
       return (
         <svg
           className="script-art is-wide"
@@ -79,6 +103,21 @@ export function TechniqueArt({ kind }: { kind: ArtKind }) {
       );
 
     case 'creamClock':
+      if (shop === 'gelato') {
+        // 젤라또는 김이 없다 — 시계와 콘만
+        return (
+          <svg className="script-art is-wide" viewBox="0 0 128 76" aria-hidden="true" focusable="false">
+            <g className="art-clock">
+              <circle className="art-clock-face" cx="24" cy="38" r="19" />
+              <path className="art-clock-ticks" d="M24 22 V25 M24 51 V54 M8 38 H11 M37 38 H40" />
+              <path className="art-clock-hand is-hour" d="M24 38 V27" />
+              <path className="art-clock-hand is-min" d="M24 38 V23" />
+              <circle className="art-clock-pin" cx="24" cy="38" r="2" />
+            </g>
+            <ConeImage x={70} y={2} h={72} />
+          </svg>
+        );
+      }
       return (
         <svg
           className="script-art is-wide"
@@ -107,4 +146,21 @@ export function TechniqueArt({ kind }: { kind: ArtKind }) {
         </svg>
       );
   }
+}
+
+/**
+ * 젤라또 콘 그림 (2026-11-30, 사용자가 준 클레이 그림) — 자기 거리두기 세 화면의 슈크림 붕어빵 자리.
+ * public/images/gelato/cone.png (원본 design/gelato-cone-source.png → tools/gelato-cone.mjs). 가로:세로 = 87:152.
+ */
+function ConeImage({ x, y, h }: { x: number; y: number; h: number }) {
+  return (
+    <image
+      href={`${import.meta.env.BASE_URL}images/gelato/cone.png`}
+      x={x}
+      y={y}
+      width={(h * 87) / 152}
+      height={h}
+      preserveAspectRatio="xMidYMid meet"
+    />
+  );
 }
