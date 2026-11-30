@@ -85,7 +85,7 @@
    그래서 그림을 화면 폭에 맞춰 위에 붙인다 — 판매대가 늘 끝까지 보인다.
    아래에 남는 자리는 그림 바닥 색으로 이어 칠하고, 거기에 탭 막대가 온다. */
 .stall-photo.is-gelato {
-  background: #f6cfab;
+  background: #f0c397; /* 그림 맨 아래 바닥 색 (11-30 클레이 그림) */
 }
 
 .stall-photo.is-gelato .gelato-bg {
