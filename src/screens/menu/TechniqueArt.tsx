@@ -62,13 +62,9 @@ export function TechniqueArt({ kind }: { kind: ArtKind }) {
     case 'creamRack':
       if (shop === 'gelato') {
         return (
+          // 식힘망은 2026-11-30 사용자 요청으로 뺐다 — 콘만 가운데에, 둘레에 물음표
           <svg className="script-art is-wide" viewBox="0 0 104 76" aria-hidden="true" focusable="false">
-            <g className="art-rack">
-              <rect x="10" y="44" width="84" height="9" rx="2" />
-              <path d="M21 44 V53 M31 44 V53 M42 44 V53 M52 44 V53 M62 44 V53 M73 44 V53 M83 44 V53" />
-              <path d="M16 53 V60 M88 53 V60" />
-            </g>
-            <ConeImage x={39} y={1} h={44} />
+            <ConeImage x={32} y={3} h={70} />
             <g className="art-marks">
               <text x="4" y="30">?</text>
               <text x="92" y="20">?</text>
