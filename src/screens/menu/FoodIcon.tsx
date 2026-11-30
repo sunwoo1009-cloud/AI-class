@@ -13,6 +13,7 @@ export function FoodIcon({
   kind: FoodIconId;
   className?: string;
 }) {
+  const photo = GELATO_PHOTO[kind];
   return (
     <svg
       className={className}
@@ -20,10 +21,35 @@ export function FoodIcon({
       aria-hidden="true"
       focusable="false"
     >
-      {shape(kind)}
+      {photo ? (
+        // 젤라또 컵은 사용자가 준 클레이 그림 (2026-11-30). 정사각형 그림을 칸 가운데에.
+        <image
+          href={`${import.meta.env.BASE_URL}images/gelato/${photo}.png`}
+          x="6"
+          y="-2"
+          width="52"
+          height="52"
+          preserveAspectRatio="xMidYMid meet"
+        />
+      ) : (
+        shape(kind)
+      )}
     </svg>
   );
 }
+
+/**
+ * 젤라또 컵 그림 파일 (public/images/gelato/*.png).
+ * 원본 design/gelato-cups-source.png 에서 tools/gelato-cups.mjs 로 잘라 냈다.
+ */
+const GELATO_PHOTO: Partial<Record<FoodIconId, string>> = {
+  gelatoVanilla: 'vanilla',
+  gelatoStrawberry: 'strawberry',
+  gelatoChoco: 'choco',
+  gelatoPeach: 'peach',
+  gelatoYogurt: 'yogurt',
+  gelatoMatcha: 'matcha',
+};
 
 /** 붕어빵 윤곽. 메뉴판 그림과 마무리 화면 도장이 같은 모양을 쓴다. */
 export const TAIYAKI_TAIL = 'M43 10 L62 3 L57 24 L62 45 L43 38 Z';
