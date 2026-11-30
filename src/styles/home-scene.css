@@ -44,6 +44,26 @@
   display: block;
 }
 
+/* 붕어빵 가게 노점 (2026-11-30 클레이 질감 그림) — 2:3 그림을 폭에 맞춰 아래에 둔다.
+   꽉 채우면(cover) 길쭉한 휴대폰에서 찜기·차양 끝이 잘린다.
+   위에 남는 자리는 그림 맨 위 하늘 색, 그림 아래 40px 은 보도 색 — 그 이음매는 탭 막대 뒤에 숨는다.
+   (40px 만큼 올려야 바퀴가 탭 막대에 덜 가린다) */
+.stall-photo.is-bungeo {
+  background: linear-gradient(
+    to bottom,
+    #a491bd 0,
+    #a491bd calc(100% - 40px - env(safe-area-inset-bottom)),
+    #d1b7a8 calc(100% - 40px - env(safe-area-inset-bottom))
+  );
+}
+
+.stall-photo.is-bungeo .bungeo-bg {
+  inset: auto 0 calc(40px + env(safe-area-inset-bottom)) 0;
+  width: 100%;
+  height: auto;
+  object-fit: fill;
+}
+
 /* --- 김 --- */
 
 .stall-photo-steam {

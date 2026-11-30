@@ -39,32 +39,18 @@ export function StallPhotoScene({ lit, children }: Props) {
   }
 
   return (
-    <div className="stall-photo scene-home" data-lit={lit}>
+    // 2026-11-30 — 사용자가 준 클레이 질감 노점 그림(노을·김이 그림에 들어 있다).
+    // 2:3 그림이라 화면을 꽉 채우면 찜기·차양 끝이 잘려서, 폭에 맞춰 아래에 두고 위는 하늘 색으로 잇는다.
+    // 예전에 얹던 움직이는 김은 그림의 김과 자리가 어긋나서 뺐다.
+    <div className="stall-photo scene-home is-bungeo" data-lit={lit}>
       <img
-        className="stall-photo-bg"
+        className="stall-photo-bg bungeo-bg"
         src={`${import.meta.env.BASE_URL}images/stall-bg.png`}
         alt=""
         aria-hidden="true"
         draggable={false}
         onError={() => setBgFailed(true)}
       />
-
-      {/* 찜기에서 오르는 김 */}
-      <div className="stall-photo-steam" aria-hidden="true">
-        <svg viewBox="0 0 60 120" preserveAspectRatio="none">
-          <g
-            fill="none"
-            stroke="#ffffff"
-            strokeLinecap="round"
-            strokeWidth="9"
-          >
-            <path d="M16 116 C8 92, 22 76, 14 50 C9 32, 20 18, 16 2" />
-            <path d="M32 118 C24 90, 38 72, 30 44 C25 26, 36 12, 32 -4" />
-            <path d="M46 116 C40 96, 50 82, 44 60 C40 44, 48 32, 46 18" />
-          </g>
-        </svg>
-      </div>
-
 
       <div className="stall-photo-content">{children}</div>
     </div>
