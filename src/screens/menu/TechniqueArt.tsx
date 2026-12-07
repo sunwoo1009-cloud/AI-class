@@ -1,4 +1,4 @@
-import { foodShape, gelatoConeShape } from './FoodIcon';
+import { foodShape, gelatoConeShape, TaiyakiScene } from './FoodIcon';
 import { useShop } from '../../lib/shop';
 
 export type ArtKind =
@@ -50,12 +50,8 @@ export function TechniqueArt({ kind }: { kind: ArtKind }) {
           aria-hidden="true"
           focusable="false"
         >
-          <g className="art-steam">
-            <path d="M21 52 C15 41 25 35 19 23 C16 16 20 12 18 7" />
-            <path d="M33 54 C27 42 37 36 31 24 C28 16 32 12 30 6" />
-            <path d="M45 52 C39 41 49 35 43 24 C40 17 44 13 42 9" />
-          </g>
-          <g transform="translate(0,58)">{foodShape('taiyakiCream')}</g>
+          {/* 2026-12-07 사용자가 준 클레이 그림 — 김도 클레이 */}
+          <TaiyakiScene kind="taiyakiCream" x={(64 - (104 * 258) / 420) / 2} y={1} h={104} steamClass="clay-steam" />
         </svg>
       );
 
@@ -132,13 +128,8 @@ export function TechniqueArt({ kind }: { kind: ArtKind }) {
             <path className="art-clock-hand is-min" d="M24 38 V23" />
             <circle className="art-clock-pin" cx="24" cy="38" r="2" />
           </g>
-          {/* 김이 서서히 걷힌다 */}
-          <g className="art-steam is-fading" transform="translate(56,0)">
-            <path d="M15 26 C9 17 19 12 13 2" />
-            <path d="M27 28 C21 18 31 13 25 3" />
-            <path d="M39 26 C33 17 43 12 37 3" />
-          </g>
-          <g transform="translate(56,28)">{foodShape('taiyakiCream')}</g>
+          {/* 김이 서서히 걷힌다 (2026-12-07 클레이 그림 — 김 그림만 흐려진다) */}
+          <TaiyakiScene kind="taiyakiCream" x={66} y={1} h={74} steamClass="art-steam is-fading" />
         </svg>
       );
   }

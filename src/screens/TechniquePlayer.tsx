@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Lines } from '../components/Lines';
 import { TECHNIQUE_LABELS } from '../constants';
 import { fillName, scriptName } from '../lib/josa';
-import { foodShape, gelatoConeShape } from './menu/FoodIcon';
+import { gelatoConeShape, TaiyakiScene } from './menu/FoodIcon';
 import { useShop } from '../lib/shop';
 import { TechniqueArt } from './menu/TechniqueArt';
 import { TECHNIQUE_SCRIPTS } from '../scripts/techniques';
@@ -406,14 +406,8 @@ function BreathingCircle({
           // 젤라또 콘 — 차가워서 김은 없다
           gelatoConeShape()
         ) : (
-          <>
-            <g className="breath-steam">
-              <path d="M21 52 C15 41 25 35 19 23 C16 16 20 12 18 7" />
-              <path d="M33 54 C27 42 37 36 31 24 C28 16 32 12 30 6" />
-              <path d="M45 52 C39 41 49 35 43 24 C40 17 44 13 42 9" />
-            </g>
-            <g transform="translate(0,58)">{foodShape('taiyakiRed')}</g>
-          </>
+          // 팥붕어빵과 클레이 김 (2026-12-07 사용자가 준 그림). 김은 따로 천천히 아른거린다.
+          <TaiyakiScene kind="taiyakiRed" x={(64 - (104 * 258) / 420) / 2} y={1} h={104} steamClass="clay-steam" />
         )}
       </svg>
       <div className="breath-phase">

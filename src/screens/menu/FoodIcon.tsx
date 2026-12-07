@@ -14,6 +14,7 @@ export function FoodIcon({
   className?: string;
 }) {
   const photo = GELATO_PHOTO[kind];
+  const bungeo = BUNGEO_PHOTO[kind];
   return (
     <svg
       className={className}
@@ -25,6 +26,16 @@ export function FoodIcon({
         // 젤라또 컵은 사용자가 준 클레이 그림 (2026-11-30). 정사각형 그림을 칸 가운데에.
         <image
           href={`${import.meta.env.BASE_URL}images/gelato/${photo}.png`}
+          x="6"
+          y="-2"
+          width="52"
+          height="52"
+          preserveAspectRatio="xMidYMid meet"
+        />
+      ) : bungeo ? (
+        // 붕어빵 가게 메뉴도 사용자가 준 클레이 그림 (2026-12-07)
+        <image
+          href={bungeoSrc(bungeo)}
           x="6"
           y="-2"
           width="52"
@@ -50,6 +61,68 @@ const GELATO_PHOTO: Partial<Record<FoodIconId, string>> = {
   gelatoYogurt: 'yogurt',
   gelatoMatcha: 'matcha',
 };
+
+/**
+ * 붕어빵 가게 메뉴 그림 파일 (public/images/bungeo/*.png, 2026-12-07 사용자가 준 클레이 그림).
+ * 원본 design/bungeo-*-source.png 에서 tools/bungeo-menu.mjs 로 오려 냈다. 정사각형 256px, 간식은 가운데.
+ */
+const BUNGEO_PHOTO: Partial<Record<FoodIconId, string>> = {
+  taiyakiRed: 'taiyaki-red',
+  taiyakiCream: 'taiyaki-cream',
+  odeng: 'odeng',
+  eggBread: 'egg-bread',
+  bunRed: 'bun-red',
+  bunPizza: 'bun-pizza',
+};
+
+const bungeoSrc = (name: string) => `${import.meta.env.BASE_URL}images/bungeo/${name}.png`;
+
+/**
+ * 김이 나는 붕어빵 장면 (기법 화면 — 느린 호흡, 자기 거리두기).
+ * 붕어빵과 클레이 김을 같은 크기 상자(가로:세로 = 258:420)로 따로 오려 두었으므로 같은 자리에 겹치면 원래 그림이 된다.
+ * 김만 따로 움직이거나(호흡) 걷히게(시계) 하려고 나눴다. x·y 는 상자 왼쪽 위, h 는 상자 높이.
+ */
+export function TaiyakiScene({
+  kind,
+  x,
+  y,
+  h,
+  steamClass,
+  steam = true,
+}: {
+  kind: 'taiyakiRed' | 'taiyakiCream';
+  x: number;
+  y: number;
+  h: number;
+  steamClass?: string;
+  steam?: boolean;
+}) {
+  const name = BUNGEO_PHOTO[kind]!;
+  const w = (h * 258) / 420;
+  return (
+    <>
+      {steam ? (
+        <image
+          className={steamClass}
+          href={bungeoSrc(`${name}-steam`)}
+          x={x}
+          y={y}
+          width={w}
+          height={h}
+          preserveAspectRatio="xMidYMid meet"
+        />
+      ) : null}
+      <image
+        href={bungeoSrc(`${name}-fish`)}
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        preserveAspectRatio="xMidYMid meet"
+      />
+    </>
+  );
+}
 
 /** 붕어빵 윤곽. 메뉴판 그림과 마무리 화면 도장이 같은 모양을 쓴다. */
 export const TAIYAKI_TAIL = 'M43 10 L62 3 L57 24 L62 45 L43 38 Z';
@@ -166,6 +239,20 @@ export function gelatoConeShape() {
 
 /** SVG 껍데기 없이 모양만. 다른 그림과 겹쳐 쓸 때 (호흡 화면의 김 등). */
 export function foodShape(kind: FoodIconId) {
+  const bungeo = BUNGEO_PHOTO[kind];
+  if (bungeo) {
+    // 정사각형 그림을 64×48 칸에 — 간식이 가로로 칸을 거의 채운다
+    return (
+      <image
+        href={bungeoSrc(bungeo)}
+        x="0"
+        y="-8"
+        width="64"
+        height="64"
+        preserveAspectRatio="xMidYMid meet"
+      />
+    );
+  }
   return shape(kind);
 }
 
