@@ -484,6 +484,7 @@ export function ScreensGallery({ onBack }: { onBack: () => void }) {
     // 2026-11-27 — 설정을 나눈 세부 화면들
     ...(
       [
+        ['theme', '가게 테마'],
         ['install', '홈 화면 추가'],
         ['account', '기록 백업·동기화'],
         ['weather', '인트로 날씨 지역'],

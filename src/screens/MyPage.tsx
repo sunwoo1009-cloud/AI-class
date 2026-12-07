@@ -9,6 +9,7 @@ import { nextPulseAt, pulseDue } from '../lib/pulse';
 import { calendarAvailable, loadCalLink } from '../sync/calendarLink';
 import { accountsAvailable, currentAccount, NICKNAME_MAX, updateNickname } from '../sync/account';
 import {
+  isDemoStore,
   loadCaseLog,
   loadCheckIns,
   loadCloset,
@@ -103,7 +104,7 @@ export function MyPage({ settings, onChangeSettings, onOpen, onBack, demo = fals
   );
 
   /* ---------- 목록 ---------- */
-  const escalated = demo ? false : evaluateEscalation(loadCheckIns()).triggered;
+  const escalated = demo && !isDemoStore() ? false : evaluateEscalation(loadCheckIns()).triggered;
   const cal = demo ? { connected: true } : loadCalLink();
   const rows: { id: MyPageTarget; label: string; sub: string; badge?: boolean }[] = [
     { id: 'summary', label: '주간 요약', sub: escalated ? '살펴볼 것이 있어요' : '지난 7일', badge: escalated },

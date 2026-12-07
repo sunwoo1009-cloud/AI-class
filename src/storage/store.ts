@@ -1,3 +1,4 @@
+import { demoSeed } from './demoSeed';
 import { sanitizeCloset, stampBalance } from '../lib/boutique';
 import type { Closet } from '../lib/boutique';
 import { sanitizeCaseLog } from '../lib/caseMix';
@@ -74,9 +75,28 @@ function askPersistOnce(): void {
   }
 }
 
+/**
+ * 발표용 예시 기록 (2026-12-07) — `?screens=<화면>&demo=1` 일 때만.
+ * 브라우저 저장소 대신 메모리의 예시 기록을 읽고 쓴다 (demoSeed.ts). 진짜 기록은 건드리지 않는다.
+ */
+const DEMO_MEMORY: Map<string, string> | null = (() => {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    if (!q.has('screens') || q.get('demo') !== '1') return null;
+    return new Map(Object.entries(demoSeed(KEYS)).map(([k, v]) => [k, JSON.stringify(v)]));
+  } catch {
+    return null;
+  }
+})();
+
+/** 발표용 예시 기록을 보여주는 중인가 */
+export function isDemoStore(): boolean {
+  return DEMO_MEMORY !== null;
+}
+
 function read<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = DEMO_MEMORY ? (DEMO_MEMORY.get(key) ?? null) : localStorage.getItem(key);
     if (raw === null) return fallback;
     return JSON.parse(raw) as T;
   } catch {
@@ -102,6 +122,10 @@ export function onDataChanged(fn: () => void): void {
 }
 
 function write(key: string, value: unknown): void {
+  if (DEMO_MEMORY) {
+    DEMO_MEMORY.set(key, JSON.stringify(value));
+    return;
+  }
   try {
     localStorage.setItem(key, JSON.stringify(value));
     askPersistOnce();
