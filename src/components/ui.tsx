@@ -40,11 +40,14 @@ export function Tooltip({
   lines,
   label = '안내 보기',
   align = 'center',
+  children,
 }: {
   lines: string[];
   label?: string;
   /** 말풍선을 아이콘 기준 어디에 붙일지. 화면 가장자리에 가까우면 start/end */
   align?: 'center' | 'start' | 'end';
+  /** 글 아래 덧붙일 것 (예: 예시 그림, 2026-12-08) */
+  children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
@@ -87,6 +90,7 @@ export function Tooltip({
             {l}
           </span>
         ))}
+        {children}
       </span>
     </span>
   );

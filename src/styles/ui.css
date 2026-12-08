@@ -170,6 +170,35 @@
   display: block;
 }
 
+/* 툴팁 속 예시 그림 (2026-12-08) — 아이콘이 아니라 줄(부모) 폭에 맞춰 바로 아래에 펼친다.
+   아이콘 기준으로 300px 을 펼치면 좁은 휴대폰에서 화면 밖으로 나가서 */
+:has(> .tip .tip-img) {
+  position: relative;
+}
+.tip:has(.tip-img) {
+  position: static;
+}
+.tip:has(.tip-img) .tip-bubble,
+.tip:has(.tip-img).is-open .tip-bubble {
+  left: 0;
+  right: 0;
+  width: auto;
+  max-width: none;
+  top: calc(100% + 8px);
+  transform: none;
+}
+.tip:has(.tip-img) .tip-bubble::before {
+  display: none;
+}
+.tip-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 8px;
+  border-radius: 8px;
+  background: #fff;
+}
+
 .title-with-tip {
   display: flex;
   align-items: center;

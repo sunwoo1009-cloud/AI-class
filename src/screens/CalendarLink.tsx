@@ -150,6 +150,27 @@ export function CalendarLink({ variant, onBack, onDone, demo = false }: Props) {
           회기가 끝나는 시각에 알림이 와요
           <br />
           알림 속 주소를 누르면 이 앱으로 와요
+          {/* 2026-12-08 — 실제 캘린더 앱에서 보이는 모습 (사용자가 준 캡처) */}
+          <Tooltip
+            label="캘린더 앱에서 보이는 모습 보기"
+            align="end"
+            lines={['캘린더 앱에서는 이렇게 보여요']}
+          >
+            <img
+              className="tip-img"
+              src={`${import.meta.env.BASE_URL}images/calendar/example-month.png`}
+              alt="달력 8일 칸에 파란 '상담' 일정과 그 아래 노란 알림 일정이 있는 모습"
+              width={603}
+              height={368}
+            />
+            <img
+              className="tip-img"
+              src={`${import.meta.env.BASE_URL}images/calendar/example-event.png`}
+              alt="노란 알림 일정을 연 모습 — 상담이 끝나셨나요? 남은 감정을 정리해봐요, 18:10–18:20, 앱 주소"
+              width={603}
+              height={481}
+            />
+          </Tooltip>
         </li>
       </ol>
 
