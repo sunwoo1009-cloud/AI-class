@@ -1,22 +1,22 @@
-import { demoSeed } from './demoSeed';
-import { sanitizeCloset, stampBalance } from '../lib/boutique';
-import type { Closet } from '../lib/boutique';
-import { sanitizeCaseLog } from '../lib/caseMix';
-import type { CaseEntry } from '../lib/caseMix';
-import { sanitizePulse } from '../lib/pulse';
-import type { PulseCheck } from '../lib/pulse';
+import { demoSeed } from "./demoSeed";
+import { sanitizeCloset, stampBalance } from "../lib/boutique";
+import type { Closet } from "../lib/boutique";
+import { sanitizeCaseLog } from "../lib/caseMix";
+import type { CaseEntry } from "../lib/caseMix";
+import { sanitizePulse } from "../lib/pulse";
+import type { PulseCheck } from "../lib/pulse";
 import type {
   CheckIn,
   JournalEntry,
   Settings,
   WeeklySessionCount,
-} from '../types';
+} from "../types";
 
 /**
  * 명세 2절 설계 원칙 2 — 로컬 저장만 한다.
  * 서버, 계정, 분석 도구, 외부 전송이 없다. 저장 키에는 앱 접두어를 붙인다.
  */
-const PREFIX = 'cbd:';
+const PREFIX = "cbd:";
 export const SCHEMA_VERSION = 1;
 
 export const KEYS = {
@@ -64,7 +64,8 @@ function askPersistOnce(): void {
   if (persistAsked) return;
   persistAsked = true;
   try {
-    const storage = typeof navigator !== 'undefined' ? navigator.storage : undefined;
+    const storage =
+      typeof navigator !== "undefined" ? navigator.storage : undefined;
     if (!storage?.persist || !storage.persisted) return;
     void storage
       .persisted()
@@ -82,8 +83,20 @@ function askPersistOnce(): void {
 const DEMO_MEMORY: Map<string, string> | null = (() => {
   try {
     const q = new URLSearchParams(window.location.search);
-    if (!q.has('screens') || q.get('demo') !== '1') return null;
-    return new Map(Object.entries(demoSeed(KEYS)).map(([k, v]) => [k, JSON.stringify(v)]));
+    if (!q.has("screens") || q.get("demo") !== "1") return null;
+    const m = new Map(
+      Object.entries(demoSeed(KEYS)).map(([k, v]) => [k, JSON.stringify(v)]),
+    );
+    // 발표 사이트가 넘겨준 옷장 (2026-12-08) — 다른 화면에서 꾸민 아바타를 이어받는다
+    const closet = q.get("closet");
+    if (closet) {
+      try {
+        m.set(KEYS.closet, JSON.stringify(sanitizeCloset(JSON.parse(closet))));
+      } catch {
+        // 깨진 값이면 예시 옷장 그대로
+      }
+    }
+    return m;
   } catch {
     return null;
   }
@@ -96,7 +109,9 @@ export function isDemoStore(): boolean {
 
 function read<T>(key: string, fallback: T): T {
   try {
-    const raw = DEMO_MEMORY ? (DEMO_MEMORY.get(key) ?? null) : localStorage.getItem(key);
+    const raw = DEMO_MEMORY
+      ? (DEMO_MEMORY.get(key) ?? null)
+      : localStorage.getItem(key);
     if (raw === null) return fallback;
     return JSON.parse(raw) as T;
   } catch {
@@ -124,6 +139,17 @@ export function onDataChanged(fn: () => void): void {
 function write(key: string, value: unknown): void {
   if (DEMO_MEMORY) {
     DEMO_MEMORY.set(key, JSON.stringify(value));
+    // 발표 사이트에 꾸민 아바타를 알린다 — 그쪽이 다른 휴대폰 화면에 나눠준다 (2026-12-08)
+    if (key === KEYS.closet && window.parent !== window) {
+      try {
+        window.parent.postMessage(
+          { type: "cbd-demo-closet", closet: value },
+          "*",
+        );
+      } catch {
+        // 알리지 못해도 이 화면은 그대로 돈다
+      }
+    }
     return;
   }
   try {
@@ -173,7 +199,8 @@ export function saveCheckIns(list: CheckIn[]): void {
 export function upsertCheckIn(record: CheckIn): CheckIn[] {
   const list = loadCheckIns();
   const i = list.findIndex((c) => c.id === record.id);
-  const next = i >= 0 ? list.map((c, j) => (j === i ? record : c)) : [...list, record];
+  const next =
+    i >= 0 ? list.map((c, j) => (j === i ? record : c)) : [...list, record];
   saveCheckIns(next);
   return next;
 }
@@ -188,7 +215,9 @@ export function writeWeeklySessions(list: WeeklySessionCount[]): void {
   write(KEYS.weeklySessions, list);
 }
 
-export function saveWeeklySession(entry: WeeklySessionCount): WeeklySessionCount[] {
+export function saveWeeklySession(
+  entry: WeeklySessionCount,
+): WeeklySessionCount[] {
   const list = loadWeeklySessions();
   const i = list.findIndex((w) => w.weekStart === entry.weekStart);
   const next =
@@ -319,7 +348,7 @@ export function clearAllData(): void {
 }
 
 export function newId(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID();
   }
   return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
@@ -333,7 +362,8 @@ export function journalForDate(date: string): JournalEntry | null {
 export function upsertJournal(entry: JournalEntry): JournalEntry[] {
   const list = loadJournal();
   const i = list.findIndex((j) => j.date === entry.date);
-  const next = i >= 0 ? list.map((j, k) => (k === i ? entry : j)) : [...list, entry];
+  const next =
+    i >= 0 ? list.map((j, k) => (k === i ? entry : j)) : [...list, entry];
   next.sort((a, b) => (a.date < b.date ? 1 : -1));
   saveJournal(next);
   return next;
@@ -344,7 +374,10 @@ export function deleteJournal(id: string): JournalEntry[] {
   const gone = list.find((j) => j.id === id);
   if (gone) {
     const trash = loadJournalTrash().filter((t) => t.entry.id !== id);
-    write(KEYS.journalTrash, [{ entry: gone, deletedAt: new Date().toISOString() }, ...trash]);
+    write(KEYS.journalTrash, [
+      { entry: gone, deletedAt: new Date().toISOString() },
+      ...trash,
+    ]);
   }
   const next = list.filter((j) => j.id !== id);
   saveJournal(next);
@@ -362,7 +395,10 @@ export interface TrashedJournal {
 export const TRASH_DAYS = 30;
 
 /** 30일 안에 지운 것만 남긴다 (순수 함수) */
-export function freshTrash(list: TrashedJournal[], now: Date = new Date()): TrashedJournal[] {
+export function freshTrash(
+  list: TrashedJournal[],
+  now: Date = new Date(),
+): TrashedJournal[] {
   const limit = now.getTime() - TRASH_DAYS * 24 * 60 * 60 * 1000;
   return list.filter((t) => {
     const at = new Date(t.deletedAt).getTime();
@@ -373,7 +409,8 @@ export function freshTrash(list: TrashedJournal[], now: Date = new Date()): Tras
 export function loadJournalTrash(): TrashedJournal[] {
   const raw = read<TrashedJournal[]>(KEYS.journalTrash, []);
   const fresh = freshTrash(Array.isArray(raw) ? raw : []);
-  if (fresh.length !== (Array.isArray(raw) ? raw.length : 0)) write(KEYS.journalTrash, fresh);
+  if (fresh.length !== (Array.isArray(raw) ? raw.length : 0))
+    write(KEYS.journalTrash, fresh);
   return fresh;
 }
 
@@ -381,17 +418,17 @@ export function loadJournalTrash(): TrashedJournal[] {
  * 지운 일기를 되살린다. 그날 일기를 새로 써 두었으면 덮어쓰지 않고 'taken' 을 돌려준다.
  * 백업 중이면 일기가 바뀐 걸 동기화가 알아채 서버에도 다시 올린다.
  */
-export function restoreJournal(id: string): 'ok' | 'taken' | 'missing' {
+export function restoreJournal(id: string): "ok" | "taken" | "missing" {
   const trash = loadJournalTrash();
   const item = trash.find((t) => t.entry.id === id);
-  if (!item) return 'missing';
-  if (journalForDate(item.entry.date)) return 'taken';
+  if (!item) return "missing";
+  if (journalForDate(item.entry.date)) return "taken";
   upsertJournal(item.entry);
   write(
     KEYS.journalTrash,
     trash.filter((t) => t.entry.id !== id),
   );
-  return 'ok';
+  return "ok";
 }
 
 /** 최근 지운 일기에서도 완전히 지운다 */
